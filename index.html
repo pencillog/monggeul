@@ -6,7 +6,8 @@
 <title>몽글이 집중 타이머</title>
 <meta name="claude:search" content="집중 타이머와 습관 체크로 캐릭터를 키우는 웹앱입니다. 뽀모도로 방식으로 집중하면 경험치가 쌓여 알에서 시작한 캐릭터가 단계별로 자라고, 매일 바뀌는 미션과 잔디 달력, 연속 기록이 있습니다. 캐릭터를 누르면 반응하고 접속하지 않으면 시무룩해집니다. Forest 같은 집중 앱, 습관 트래커, 다마고치풍 키우기 앱과 비슷합니다.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4f6ef7">
+<meta name="theme-color" content="#c3d0ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262f6e" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eaf0ff,#121733);--card:light-dark(#ffffff,#1c2350);--ink:light-dark(#1b2140,#eef1ff);--mute:light-dark(#5a6285,#a8b0d8);--main:#4f6ef7;--main2:light-dark(#dbe3ff,#2a3470);--line:light-dark(#1b2140,#e6eaff);--sil:light-dark(#cdd6ff,#36418a);--acc:#ffc83d;--pink:#ff8fb1}
+:root{color-scheme:light dark;--bg:light-dark(#eaf0ff,#121733);--card:light-dark(#ffffff,#1c2350);--ink:light-dark(#1b2140,#eef1ff);--mute:light-dark(#5a6285,#a8b0d8);--main:#4f6ef7;--hero:light-dark(#c3d0ff,#262f6e);--pill:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12));--main2:light-dark(#dbe3ff,#2a3470);--line:light-dark(#1b2140,#e6eaff);--sil:light-dark(#cdd6ff,#36418a);--acc:#ffc83d;--pink:#ff8fb1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -39,11 +40,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <body>
 
 <style>
-header{background:var(--main);color:#fff;padding:14px 0 10px}
+header{background:var(--hero);color:var(--ink);padding:14px 0 10px}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header h1{font-size:clamp(26px,5vw,36px)}
 .pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;color:#fff;text-decoration:none}
+.pill{background:var(--pill);border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
 a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
@@ -52,7 +53,7 @@ a.pill{background:var(--acc);color:#1b2140}
 </div></header>
 
 <style>
-.hero{background:var(--main);padding:6px 0 28px}
+.hero{background:var(--hero);padding:6px 0 28px}
 .play{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 20px;align-items:center}
 .pet{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .petbtn:not([class*=bg-]){background:none}
@@ -149,6 +150,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .hab li{display:flex;align-items:center;gap:10px;background:var(--main2);border-radius:16px;padding:6px 6px 6px 6px}
 .chk{width:44px;height:44px;padding:0;border-radius:12px;background:var(--card);font-size:20px}
 .hab li.done .chk{background:var(--acc);color:#1b2140}
+.chk.pop{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.18)}}
+.float{position:fixed;pointer-events:none;z-index:10;font-family:Jua,sans-serif;font-size:18px;color:var(--main);white-space:nowrap;transform:translate(-50%,0);animation:floatUp .9s ease-out forwards}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,4px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
 .hab li.done .nm{text-decoration:line-through;color:var(--mute)}
 .nm{flex:1;overflow-wrap:anywhere}
 .st{font-size:13px;color:var(--mute);white-space:nowrap}
@@ -176,14 +181,22 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .stat{background:var(--main2);border-radius:16px;padding:10px;text-align:center}
 .stat b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:28px;color:var(--ink)}
 .stat span{font-size:13px;color:var(--mute)}
-.grass{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
-.grass i{aspect-ratio:1;border-radius:3px;background:var(--main2)}
-.grass i.l1{background:color-mix(in srgb,var(--main) 35%,var(--main2))}
-.grass i.l2{background:color-mix(in srgb,var(--main) 60%,var(--main2))}
-.grass i.l3{background:color-mix(in srgb,var(--main) 82%,var(--main2))}
-.grass i.l4{background:var(--main)}
-.grass i.fut{background:none}
-.grass i.now{outline:2px solid var(--acc);outline-offset:1px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calhead b{font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.calhead button{background:var(--main2);color:var(--ink);width:44px;padding:0;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .wd{font-size:12px;color:var(--mute);padding:2px 0}
+.cal .wd:first-child{color:#e8505b}
+.cal button{min-height:0;aspect-ratio:1;padding:0;border-radius:10px;background:var(--main2);color:var(--ink);font-weight:600;font-size:14px}
+.cal button.l1{background:color-mix(in srgb,var(--main) 30%,var(--main2))}
+.cal button.l2{background:color-mix(in srgb,var(--main) 55%,var(--main2))}
+.cal button.l3{background:color-mix(in srgb,var(--main) 80%,var(--main2));color:#fff}
+.cal button.l4{background:var(--main);color:#fff}
+.cal button.fut{background:none;color:var(--mute);opacity:.5;cursor:default}
+.cal button.now{outline:3px solid var(--acc);outline-offset:-3px}
+.cal button.sel{box-shadow:0 0 0 2px var(--ink)}
+.calinfo{background:var(--main2);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+.calinfo b{color:var(--main)}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
 </style>
   <div class="card">
@@ -194,8 +207,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
       <div class="stat"><b id="sSes">0</b><span>오늘 세션</span></div>
       <div class="stat"><b id="sTot">0</b><span>누적(분)</span></div>
     </div>
-    <div class="grass" id="grass" aria-label="최근 15주 집중 기록"></div>
-    <div class="legend"><span>최근 15주</span><span>진할수록 오래 집중한 날</span></div>
+    <div class="calhead"><button id="calPrev" aria-label="이전 달">‹</button><b id="calTitle"></b><button id="calNext" aria-label="다음 달">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="calinfo" id="calInfo"></div>
+    <div class="legend"><span>날짜를 누르면 그날 기록이 보여요</span><span>진할수록 오래 집중</span></div>
     <p class="note">기록은 이 브라우저에만 저장돼요.</p>
   </div>
 </div></section>
@@ -440,15 +455,29 @@ function renderStats(){
   $('sStreak').textContent=n;
   $('sStreakTxt').textContent='일 연속 '+(on?'· 오늘도 해냈어요!':n?'· 오늘 집중하면 이어져요':'· 오늘 집중하면 시작돼요');
   $('pStreak').textContent=n+'일 연속';
-  const W=15,dow=new Date().getDay(),startD=dayShift(d,-dow-(W-1)*7),last=(W-1)*7+dow;
-  let html='';
-  for(let i=0;i<W*7;i++){
-    const day=dayShift(startD,i),m=(S.log[day]||{}).min||0;
-    const lv=i>last?'fut':m>=90?'l4':m>=50?'l3':m>=25?'l2':(m>0||activeDay(day))?'l1':'';
-    html+=`<i class="${lv}${i===last?' now':''}" title="${day} · ${m}분"></i>`;
-  }
-  $('grass').innerHTML=html;
+  renderCal();
 }
+
+/* calendar */
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=today();
+const lvOf=day=>{const m=(S.log[day]||{}).min||0;return m>=90?'l4':m>=50?'l3':m>=25?'l2':(m>0||activeDay(day))?'l1':''};
+function renderCal(){
+  const d=today(),first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate();
+  $('calTitle').textContent=`${calY}년 ${calM+1}월`;
+  const now=new Date();$('calNext').disabled=calY>now.getFullYear()||(calY===now.getFullYear()&&calM>=now.getMonth());
+  $('calNext').style.opacity=$('calNext').disabled?.4:1;
+  let h=['일','월','화','수','목','금','토'].map(w=>`<span class="wd">${w}</span>`).join('')+'<span></span>'.repeat(first.getDay());
+  for(let i=1;i<=days;i++){
+    const day=ymd(new Date(calY,calM,i)),fut=day>d;
+    h+=`<button data-day="${day}" class="${fut?'fut':lvOf(day)}${day===d?' now':''}${day===calSel?' sel':''}" ${fut?'disabled':''} aria-label="${calM+1}월 ${i}일">${i}</button>`;
+  }
+  $('cal').innerHTML=h;
+  const l=S.log[calSel]||{},hb=S.habits.filter(x=>x.done[calSel]).length,[,mm,dd]=calSel.split('-').map(Number);
+  $('calInfo').innerHTML=`${calSel===d?'오늘':mm+'월 '+dd+'일'} · 집중 <b>${l.min||0}분</b> · 세션 <b>${l.ses||0}회</b> · 습관 <b>${hb}/${S.habits.length}</b>`;
+}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
+$('calNext').onclick=()=>{if($('calNext').disabled)return;calM++;if(calM>11){calM=0;calY++}renderCal()};
+$('cal').onclick=e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled){calSel=b.dataset.day;renderCal()}};
 
 /* toast */
 let tt,tAt=0;
@@ -468,7 +497,11 @@ $('customForm').onsubmit=e=>{e.preventDefault();const v=Math.round(+$('customIn'
 $('addForm').onsubmit=e=>{e.preventDefault();const v=$('habitIn').value.trim();if(!v)return;S.habits.push({id:Date.now(),name:v,done:{}});$('habitIn').value='';save();renderHabits();renderMissions()};
 $('habits').onclick=e=>{
   const c=e.target.closest('[data-c]'),dl=e.target.closest('[data-d]'),d=today();
-  if(c){const h=S.habits.find(x=>x.id==c.dataset.c);if(h.done[d]){delete h.done[d];addCoins(-1);addXp(-5)}else{h.done[d]=true;toast('좋아요! 경험치 +5 · 코인 +1');addCoins(1);addXp(5)}save();renderHabits();renderStats();petKey='';renderPet();checkMissions()}
+  if(c){const h=S.habits.find(x=>x.id==c.dataset.c),rc=c.getBoundingClientRect(),on=!h.done[d];
+    if(on){h.done[d]=true;addCoins(1);addXp(5)}else{delete h.done[d];addCoins(-1);addXp(-5)}
+    save();renderHabits();
+    if(on){const nb=$('habits').querySelector(`[data-c="${h.id}"]`);nb&&nb.classList.add('pop');
+      const f=document.createElement('span');f.className='float';f.textContent='+5 XP';f.style.left=(rc.left+rc.width/2)+'px';f.style.top=(rc.top-22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}renderStats();petKey='';renderPet();checkMissions()}
   if(dl){const i=S.habits.findIndex(x=>x.id==dl.dataset.d),[h]=S.habits.splice(i,1);save();renderHabits();renderStats();renderMissions();
     toast(`'${h.name}' 삭제됨`,()=>{S.habits.splice(i,0,h);save();renderHabits();renderStats();renderMissions()})}
 };
