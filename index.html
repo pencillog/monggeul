@@ -27,6 +27,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border-radius:24px;padding:20px}
 .ol{stroke:var(--line)}
+[class*=bg-] .ol{stroke:#1b2140}
+.tw{animation:tw 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
+.run .wing{animation:flap 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:100% 80%}
+@keyframes flap{50%{transform:rotate(-8deg)}}
 .bg-sky{background:linear-gradient(#bfe6ff,#f2fbff)}
 .bg-sunset{background:linear-gradient(#ff9f7a,#ffd59e 60%,#fff0d6)}
 .bg-sea{background:linear-gradient(#cdeeff 0 55%,#6cc0f2 55%,#3d8fd6)}
@@ -107,6 +112,7 @@ a.pill{background:var(--acc);color:#1b2140}
         <div class="xpcol"><div class="xpbar"><i id="xpFill" style="width:0"></i></div><div class="xptxt" id="xpTxt"></div></div>
         <div class="sil" id="sil" title="다음 모습"></div>
       </div>
+      <button class="go grad" id="gradBtn" hidden>졸업시키고 새 알 받기</button>
     </div>
     <div class="timer">
       <div class="modes">
@@ -232,11 +238,41 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .item button.own{background:var(--card);color:var(--ink)}
 .item button.on{background:var(--ink);color:var(--card)}
 .item button:disabled{opacity:.55;cursor:default}
+.dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.dx{background:var(--main2);border-radius:16px;padding:8px;text-align:center;display:grid;gap:2px;align-content:start}
+.dx b{font-size:14px}
+.sil2 *{fill:var(--sil)!important;stroke:var(--sil)!important}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
+.bd{background:var(--main2);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:4px;justify-items:center;align-content:start}
+.bd i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:Jua,sans-serif;font-size:18px;background:var(--card);color:var(--mute)}
+.bd.got i{background:var(--acc);color:#1b2140}
+.bd b{font-size:13px}
+.bd span{font-size:12px;color:var(--mute);line-height:1.3}
+.bd .pb{width:100%;height:5px;background:var(--card);border-radius:9px;overflow:hidden}
+.bd .pb u{display:block;height:100%;background:var(--main)}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center}
+.mbox h2{font-size:26px}.mbox p{margin:0;color:var(--mute)}
+.mbox .pv{width:150px}
+.grad{margin-top:4px}
 .item.prem{background:linear-gradient(160deg,var(--main2),color-mix(in srgb,var(--acc) 30%,var(--main2)))}
 </style>
+<section class="low" style="padding-top:0"><div class="wrap lowgrid">
+  <div class="card">
+    <h2>몽글이 도감<small id="dexCount"></small></h2>
+    <p class="note" id="dexNow" style="margin:0"></p>
+    <div class="dex" id="dex"></div>
+  </div>
+  <div class="card">
+    <h2>배지<small id="badgeCount"></small></h2>
+    <div class="badges" id="badges"></div>
+  </div>
+</div></section>
+
 <section class="shop" id="shop"><div class="wrap"><div class="card">
   <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">🪙 0</span></div>
-  <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 레벨 업 20 · 다음 모습으로 성장 50</p>
+  <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
   <div class="items" id="items"></div>
 </div></div></section>
@@ -247,6 +283,12 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .toast:not(:has(button:not([hidden]))){padding-right:20px}
 .toast button{background:var(--acc);color:#1b2140;min-height:36px;padding:0 14px;border-radius:10px}
 </style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox">
+  <div class="pv" id="mPet"></div>
+  <h2 id="mTitle">졸업시킬까요?</h2>
+  <p id="mText"></p>
+  <div class="ctrl"><button class="ghost" id="mNo">아직이요</button><button class="go" id="mYes">졸업시키기</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>되돌리기</button></div>
 
 <script>
@@ -270,6 +312,27 @@ const STAGES=[[0,'알','톡톡… 안에서 뭔가 움직여요'],[60,'아기 �
 const stageOf=xp=>{let i=0;STAGES.forEach((s,k)=>{if(xp>=s[0])i=k});return i};
 const levelOf=xp=>Math.floor(Math.sqrt(xp/10))+1;
 const lvXp=lv=>(lv-1)**2*10;
+const KINDS={
+  basic:{n:'몽글이',c:['#bdcbff','#a7b9ff','#8fa6ff'],g:['#b8c8ff','#c7b2ff','#9fe3d6'],hint:'첫 번째 몽글이를 졸업시키면'},
+  sun:{n:'햇살 몽글이',c:['#ffeab0','#ffd98a','#ffc65c'],g:['#ffe38a','#ffb36b','#ff9fb8'],hint:'아침(5~12시)에 집중을 많이 하면'},
+  moon:{n:'달빛 몽글이',c:['#d4cff7','#b5acf2','#9a8fec'],g:['#a99ff0','#7183e0','#d2c9ff'],hint:'밤(20시 이후)에 집중을 많이 하면'},
+  fire:{n:'불꽃 몽글이',c:['#ffcdb8','#ffac8c','#ff8a6a'],g:['#ffc07a','#ff7d7d','#ffd86b'],hint:'90분 이상 집중을 3번 넘게 하면'},
+  forest:{n:'숲 몽글이',c:['#cdf2d3','#a9e5b3','#82d897'],g:['#a8e8b0','#6fd09a','#e0f7a0'],hint:'습관을 20번 넘게 체크하면'},
+  cloud:{n:'구름 몽글이',c:['#f3f5fc','#e6eaf8','#d6dcf2'],g:['#ffffff','#e2e8ff','#ffe6f1'],hint:'특별한 쪽 없이 골고루 하면'}};
+const KORDER=['basic','sun','moon','fire','forest','cloud'];
+const curKind=()=>S.kind||'cloud';
+const PRE=['알','아기','새싹','꼬마','다 자란'];
+const petName=(st,k)=>st===0?'알':(k==='basic'&&st===4)?'별빛 몽글이':`${PRE[st]} ${KINDS[k].n}`;
+function decideKind(){const p=S.ps;if(p.long>=3)return 'fire';if(p.min&&p.m/p.min>=.4)return 'sun';if(p.min&&p.n/p.min>=.4)return 'moon';if(p.hab>=20)return 'forest';return 'cloud'}
+function emblem(k,cy,r){
+  const y=cy-r-14,O='class="ol" stroke-width="3.5" stroke-linejoin="round"';
+  if(k==='sun')return `<circle ${O} cx="100" cy="${y}" r="10" fill="#ffd23f"/>`+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return `<path d="M${100+c*15} ${y+s*15} L${100+c*21} ${y+s*21}" stroke="#ffb300" stroke-width="3.5" stroke-linecap="round"/>`}).join('');
+  if(k==='moon')return `<path ${O} d="M104 ${y-13} a13 13 0 1 0 0 26 a10 10 0 1 1 0 -26z" fill="#ffe9a8"/>`;
+  if(k==='fire')return `<path ${O} d="M100 ${y-18} q14 12 10 24 q-3 8 -10 8 q-7 0 -10 -8 q-4 -12 10 -24z" fill="#ff7a59"/><path d="M100 ${y-2} q6 6 4 11 q-1 3 -4 3 q-3 0 -4 -3 q-2 -5 4 -11z" fill="#ffd23f"/>`;
+  if(k==='forest')return [-38,0,38].map(a=>`<path ${O} d="M100 ${y+12} q-7 -14 0 -28 q7 14 0 28z" transform="rotate(${a} 100 ${y+12})" fill="#6fd38a"/>`).join('')+`<circle cx="100" cy="${y+10}" r="5" fill="#ff8fb1"/>`;
+  if(k==='cloud')return `<path ${O} d="M84 ${y+8} a8 8 0 0 1 4 -15 a11 11 0 0 1 21 -2 a8 8 0 0 1 6 17z" fill="#fff"/>`;
+  return `<path class="ol" d="M100 ${cy-r-30} l7 14 l15 2 l-11 10 l3 15 l-14 -7 l-14 7 l3 -15 l-11 -10 l15 -2z" fill="#ffc83d" stroke-width="3.5" stroke-linejoin="round"/>`;
+}
 
 /* mood */
 const activeDay=d=>(S.log[d]&&S.log[d].ses>0)||S.habits.some(h=>h.done[d]);
@@ -297,9 +360,11 @@ function hatSvg(id,x,top,w){
   }
   return '';
 }
-function petSvg(st,face,hat){
+let gidN=0;
+function petSvg(st,face,hat,kind){
+  const K=KINDS[kind||curKind()];
   if(st===0)return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="56" ry="9" fill="#000" opacity=".12"/><ellipse class="ol" cx="100" cy="112" rx="58" ry="72" fill="#fff6dc" stroke-width="4"/><circle cx="78" cy="86" r="10" fill="#ffc83d"/><circle cx="122" cy="128" r="13" fill="#ff8fb1"/><circle cx="92" cy="150" r="7" fill="#4f6ef7"/><path d="M70 104 l12 10 l10 -12 l12 12 l12 -10" fill="none" stroke="#1b2140" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${hat?hatSvg(hat,100,40,88):''}</svg>`;
-  const r=46+st*6,cy=118,ex=[100-r*.36,100+r*.36],D='#1b2140';
+  const r=st===4?62:46+st*6,cy=118,ex=[100-r*.36,100+r*.36],D='#1b2140';
   const ln=(d,w=4)=>`<path d="${d}" fill="none" stroke="${D}" stroke-width="${w}" stroke-linecap="round"/>`;
   let eyes='',mouth='';
   if(face==='happy'){eyes=ex.map(x=>ln(`M${x-7} ${cy+6} q7 -11 14 0`)).join('');mouth=`<path d="M89 ${cy+14} q11 14 22 0z" fill="#ff6b8b" stroke="${D}" stroke-width="3.5" stroke-linejoin="round"/>`}
@@ -309,27 +374,35 @@ function petSvg(st,face,hat){
     if(face==='sad'){eyes+=ln(`M${ex[0]-9} ${cy-8} L${ex[0]+6} ${cy-14}`,3.5)+ln(`M${ex[1]-6} ${cy-14} L${ex[1]+9} ${cy-8}`,3.5)+`<path d="M${ex[1]+4} ${cy+14} q-5 8 0 11 q5 -3 0 -11z" fill="#7fd3ff"/>`;mouth=ln(`M92 ${cy+24} q8 -8 16 0`,3.5)}
     else mouth=ln(`M92 ${cy+16} q8 8 16 0`,3.5);
   }
-  let ears='',top='';
-  if(st>=3)ears=`<path class="ol" d="M${100-r*.7} ${cy-r*.55} q-14 -40 14 -46 q10 20 6 40z" fill="#8fa6ff" stroke-width="4" stroke-linejoin="round"/><path class="ol" d="M${100+r*.7} ${cy-r*.55} q14 -40 -14 -46 q-10 20 -6 40z" fill="#8fa6ff" stroke-width="4" stroke-linejoin="round"/>`;
+  const gid='mg'+(++gidN),body=st>=4?`url(#${gid})`:K.c[st-1];
+  let defs='',back='',ears='',top='',arms='',fx='';
+  if(st>=4){defs=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.g[0]}"/><stop offset=".5" stop-color="${K.g[1]}"/><stop offset="1" stop-color="${K.g[2]}"/></linearGradient></defs>`;
+    const wing=`<path class="ol" d="M50 100 C40 52 14 22 4 34 C-4 66 6 108 48 126 Z" fill="#f4efff" stroke-width="4" stroke-linejoin="round"/><path d="M16 50 C22 76 32 96 46 108 M8 78 C16 96 28 110 46 118" fill="none" stroke="${K.g[1]}" stroke-width="3" stroke-linecap="round"/>`;
+    back=`<g class="wing">${wing}</g><g transform="translate(200 0) scale(-1 1)"><g class="wing">${wing}</g></g>`;
+    fx=[[22,34,7],[178,30,6],[16,150,5],[184,140,7],[150,16,4]].map(([x,y,k],i)=>`<path class="tw" style="animation-delay:${i*.4}s" d="M${x} ${y-k} Q${x} ${y} ${x+k} ${y} Q${x} ${y} ${x} ${y+k} Q${x} ${y} ${x-k} ${y} Q${x} ${y} ${x} ${y-k}Z" fill="#ffd23f"/>`).join('')}
+  if(st>=3)ears=`<path class="ol" d="M${100-r*.7} ${cy-r*.55} q-14 -40 14 -46 q10 20 6 40z" fill="${body}" stroke-width="4" stroke-linejoin="round"/><path class="ol" d="M${100+r*.7} ${cy-r*.55} q14 -40 -14 -46 q-10 20 -6 40z" fill="${body}" stroke-width="4" stroke-linejoin="round"/>`;
+  if(st>=3)arms=[-1,1].map(k=>`<ellipse class="ol" cx="${100+k*r*.93}" cy="${cy+r*.42}" rx="9" ry="14" transform="rotate(${k*-28} ${100+k*r*.93} ${cy+r*.42})" fill="${body}" stroke-width="4"/>`).join('');
   if(hat)top=hatSvg(hat,100,cy-r,r*1.6);
   else if(st>=2)top=`<path class="ol" d="M100 ${cy-r+2} v-16" stroke-width="4" stroke-linecap="round"/><path class="ol" d="M100 ${cy-r-12} q-20 -14 -26 2 q14 10 26 -2z" fill="#6fd38a" stroke-width="3.5" stroke-linejoin="round"/><path class="ol" d="M100 ${cy-r-12} q20 -14 26 2 q-14 10 -26 -2z" fill="#6fd38a" stroke-width="3.5" stroke-linejoin="round"/>`;
-  if(st>=4&&!hat)top=`<path class="ol" d="M100 ${cy-r-30} l7 14 l15 2 l-11 10 l3 15 l-14 -7 l-14 7 l3 -15 l-11 -10 l15 -2z" fill="#ffc83d" stroke-width="3.5" stroke-linejoin="round"/>`;
-  return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="${r}" ry="9" fill="#000" opacity=".12"/>${ears}<path class="ol" d="M${100-r} ${cy} a${r} ${r} 0 0 1 ${r*2} 0 q0 ${r*.95} -${r} ${r*.95} q-${r} 0 -${r} -${r*.95}z" fill="#8fa6ff" stroke-width="4"/>${eyes}<ellipse cx="${100-r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/><ellipse cx="${100+r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/>${mouth}${top}</svg>`;
+  if(st>=4&&!hat)top=emblem(kind||curKind(),cy,r);
+  return `<svg viewBox="0 0 200 200">${defs}<ellipse cx="100" cy="184" rx="${r}" ry="9" fill="#000" opacity=".12"/>${back}${ears}<path class="ol" d="M${100-r} ${cy} a${r} ${r} 0 0 1 ${r*2} 0 q0 ${r*.95} -${r} ${r*.95} q-${r} 0 -${r} -${r*.95}z" fill="${body}" stroke-width="4"/>${arms}${eyes}<ellipse cx="${100-r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/><ellipse cx="${100+r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/>${mouth}${top}${fx}</svg>`;
 }
 
 let petKey='';
 function renderPet(){
-  const st=stageOf(S.xp),m=moodOf(),face=running?'focus':m,E=S.equip,key=[st,face,E.hat,E.bg].join();
+  const st=stageOf(S.xp);
+  if(!S.kind&&st>=2){S.kind=decideKind();save();toast(`알고 보니 ${KINDS[S.kind].n}였어요!`);renderDex()}
+  const k=curKind(),m=moodOf(),face=running?'focus':m,E=S.equip,key=[st,face,E.hat,E.bg,k].join();
   if(key!==petKey){$('petBtn').innerHTML=petSvg(st,face,E.hat);$('petBtn').className='petbtn'+(E.bg?' bg-'+E.bg:'');petKey=key}
-  $('stage').textContent=STAGES[st][1];
+  $('stage').textContent=petName(st,k);
   $('mood').innerHTML=st?`기분 <b>${'♥'.repeat(MOOD[m][1])}${'♡'.repeat(3-MOOD[m][1])}</b> ${MOOD[m][0]}`:'';
   if(!running)$('say').textContent=st?MOOD[m][2][0]:STAGES[0][2];
-  const lv=levelOf(S.xp);
-  $('pLv').textContent=`Lv.${lv} · 다음 레벨까지 ${lvXp(lv+1)-S.xp} XP`;
+  const lv=levelOf(S.lifeXp);
+  $('pLv').textContent=`Lv.${lv} · 다음 레벨까지 ${lvXp(lv+1)-S.lifeXp} XP`;
   const next=STAGES[st+1];
-  if(next){const a=STAGES[st][0];$('xpFill').style.width=((S.xp-a)/(next[0]-a)*100)+'%';$('xpTxt').textContent=`다음 모습까지 ${next[0]-S.xp} XP`;$('sil').innerHTML=petSvg(st+1,'normal');$('sil').hidden=false}
-  else{$('xpFill').style.width='100%';$('xpTxt').textContent='최종 단계 달성!';$('sil').hidden=true}
-  if(st>S.maxSt){S.maxSt=st;S.maxLv=Math.max(S.maxLv,lv);toast(`🎉 ${STAGES[st][1]}(으)로 성장했어요! 코인 +50`);addCoins(50)}
+  if(next){const a=STAGES[st][0];$('xpFill').style.width=((S.xp-a)/(next[0]-a)*100)+'%';$('xpTxt').textContent=`다음 모습까지 ${next[0]-S.xp} XP`;$('sil').innerHTML=petSvg(st+1,'normal');$('sil').hidden=false;$('gradBtn').hidden=true}
+  else{$('xpFill').style.width='100%';$('xpTxt').textContent='다 자랐어요! 졸업하면 새 알을 받아요';$('sil').hidden=true;$('gradBtn').hidden=false}
+  if(st>S.maxSt){S.maxSt=st;S.maxLv=Math.max(S.maxLv,lv);toast(`🎉 ${petName(st,k)}(으)로 성장했어요! 코인 +50`);addCoins(50)}
   else if(lv>S.maxLv){S.maxLv=lv;toast(`레벨 업! Lv.${lv} · 코인 +20`);addCoins(20)}
 }
 function addCoins(n){S.coins=Math.max(0,S.coins+n);save();renderCoins()}
@@ -357,7 +430,7 @@ $('items').onclick=e=>{
     toast(`${i.n} 구매 완료! 바로 착용했어요`,()=>{S.owned=S.owned.filter(x=>x!==i.id);S.equip[i.k]=prev;addCoins(i.p);renderPet()})}
   if(eq){const i=ITEMS.find(x=>x.id===eq.dataset.eq);S.equip[i.k]=S.equip[i.k]===i.id?'':i.id;save();renderPet();renderShop()}
 };
-function addXp(n){S.xp=Math.max(0,S.xp+n);save();renderPet()}
+function addXp(n){S.xp=Math.max(0,S.xp+n);S.lifeXp=Math.max(0,S.lifeXp+n);save();renderPet()}
 
 /* missions */
 const MISSIONS=[
@@ -425,7 +498,9 @@ function finish(){
   left=0;beep();
   if(mode==='focus'){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
-    stopRun('시작');const gain=xpFor(min),c=Math.max(1,Math.floor(min/5));toast(`집중 완료! 경험치 +${gain} · 코인 +${c}`);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();setMode('break');
+    const hr=new Date().getHours(),P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
+    if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
+    stopRun('시작');const gain=xpFor(min),c=Math.max(1,Math.floor(min/5));toast(`집중 완료! 경험치 +${gain} · 코인 +${c}`);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();renderDex();setMode('break');
   }else{stopRun('시작');toast('휴식 끝! 다시 집중해 볼까요?');setMode('focus')}
 }
 function reset(){left=total;stopRun('시작')}
@@ -447,11 +522,13 @@ function renderHabits(){
 }
 
 /* records */
+function streakN(){const d=today();let x=activeDay(d)?d:dayShift(d,-1),n=0;while(activeDay(x)){n++;x=dayShift(x,-1)}return n}
+const totMin=()=>Object.values(S.log).reduce((a,b)=>a+(b.min||0),0);
 function renderStats(){
   const d=today(),t=S.log[d]||{min:0,ses:0};
   $('sMin').textContent=t.min;$('sSes').textContent=t.ses;
   $('sTot').textContent=Object.values(S.log).reduce((a,b)=>a+(b.min||0),0);
-  const on=activeDay(d);let x=on?d:dayShift(d,-1),n=0;while(activeDay(x)){n++;x=dayShift(x,-1)}
+  const on=activeDay(d),n=streakN();
   $('sStreak').textContent=n;
   $('sStreakTxt').textContent='일 연속 '+(on?'· 오늘도 해냈어요!':n?'· 오늘 집중하면 이어져요':'· 오늘 집중하면 시작돼요');
   $('pStreak').textContent=n+'일 연속';
@@ -479,6 +556,57 @@ $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
 $('calNext').onclick=()=>{if($('calNext').disabled)return;calM++;if(calM>11){calM=0;calY++}renderCal()};
 $('cal').onclick=e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled){calSel=b.dataset.day;renderCal()}};
 
+/* dex */
+function renderDex(){
+  const got=new Set(S.dex.map(x=>x.k));
+  $('dexCount').textContent=` ${got.size}/${KORDER.length}`;
+  const st=stageOf(S.xp),P=S.ps;
+  $('dexNow').textContent=S.kind?`지금 키우는 몽글이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 아침 ${P.m}분 · 밤 ${P.n}분 · 90분 집중 ${P.long}번 · 습관 ${P.hab}번`;
+  $('dex').innerHTML=KORDER.map(k=>{const n=S.dex.filter(x=>x.k===k).length;
+    return n?`<div class="dx"><div class="pv">${petSvg(4,'happy',null,k)}</div><b>${KINDS[k].n}</b><span class="tag">${n}마리 졸업</span></div>`
+            :`<div class="dx"><div class="pv sil2">${petSvg(4,'normal',null,k)}</div><b>???</b><span class="tag">${KINDS[k].hint}</span></div>`}).join('');
+}
+$('gradBtn').onclick=()=>{
+  const k=curKind();$('mPet').innerHTML=petSvg(4,'happy',null,k);
+  $('mTitle').textContent=`${petName(4,k)} 졸업!`;
+  $('mText').textContent='도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.';
+  $('modal').hidden=false;$('mYes').focus();
+};
+$('mNo').onclick=()=>{$('modal').hidden=true};
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+$('mYes').onclick=()=>{
+  const k=curKind();$('modal').hidden=true;
+  S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,hab:0};S.maxSt=0;petKey='';
+  toast(`🎓 ${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`);addCoins(100);save();renderPet();renderDex();checkBadges();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+
+/* badges */
+const habTotal=()=>S.habits.reduce((a,h)=>a+Object.keys(h.done).length,0);
+const BADGES=[
+  {id:'first',n:'첫 집중',d:'집중 1번 완료',g:'1',p:()=>Object.values(S.log).reduce((a,b)=>a+(b.ses||0),0),t:1},
+  {id:'h10',n:'10시간 집중',d:'누적 600분',g:'10h',p:totMin,t:600},
+  {id:'h100',n:'100시간 집중',d:'누적 6,000분',g:'100h',p:totMin,t:6000},
+  {id:'s7',n:'일주일 연속',d:'7일 연속 기록',g:'7',p:streakN,t:7},
+  {id:'s30',n:'한 달 연속',d:'30일 연속 기록',g:'30',p:streakN,t:30},
+  {id:'long',n:'몰입의 달인',d:'90분 이상 집중 1번',g:'90',p:()=>S.cnt.long,t:1},
+  {id:'early',n:'새벽형 인간',d:'오전 4~7시 집중 5번',g:'☀',p:()=>S.cnt.early,t:5},
+  {id:'owl',n:'올빼미',d:'밤 10시 이후 집중 5번',g:'☾',p:()=>S.cnt.night,t:5},
+  {id:'hab',n:'습관 장인',d:'습관 체크 100번',g:'✓',p:habTotal,t:100},
+  {id:'grad',n:'첫 졸업',d:'몽글이 1마리 졸업',g:'졸',p:()=>S.dex.length,t:1},
+  {id:'dex',n:'도감 완성',d:'6종류 모두 졸업',g:'★',p:()=>new Set(S.dex.map(x=>x.k)).size,t:6}];
+function checkBadges(silent){
+  let n=0;
+  BADGES.forEach(b=>{if(!S.badges[b.id]&&b.p()>=b.t){S.badges[b.id]=today();n++;if(!silent)toast(`배지 획득! ${b.n} · 코인 +10`);addCoins(10)}});
+  if(silent&&n)setTimeout(()=>toast(`지금까지의 기록으로 배지 ${n}개를 받았어요! 코인 +${n*10}`),600);
+  save();renderBadges();
+}
+function renderBadges(){
+  $('badgeCount').textContent=` ${Object.keys(S.badges).length}/${BADGES.length}`;
+  $('badges').innerHTML=BADGES.map(b=>{const got=S.badges[b.id],p=Math.min(1,b.p()/b.t);
+    return `<div class="bd${got?' got':''}"><i>${b.g}</i><b>${b.n}</b><span>${got?got.slice(5).replace('-','/')+' 획득':b.d}</span>${got?'':`<span class="pb"><u style="width:${p*100}%"></u></span>`}</div>`}).join('');
+}
+
 /* toast */
 let tt,tAt=0;
 function toast(m,act){
@@ -498,19 +626,23 @@ $('addForm').onsubmit=e=>{e.preventDefault();const v=$('habitIn').value.trim();i
 $('habits').onclick=e=>{
   const c=e.target.closest('[data-c]'),dl=e.target.closest('[data-d]'),d=today();
   if(c){const h=S.habits.find(x=>x.id==c.dataset.c),rc=c.getBoundingClientRect(),on=!h.done[d];
-    if(on){h.done[d]=true;addCoins(1);addXp(5)}else{delete h.done[d];addCoins(-1);addXp(-5)}
+    if(on){h.done[d]=true;S.ps.hab++;addCoins(1);addXp(5)}else{delete h.done[d];S.ps.hab=Math.max(0,S.ps.hab-1);addCoins(-1);addXp(-5)}
     save();renderHabits();
     if(on){const nb=$('habits').querySelector(`[data-c="${h.id}"]`);nb&&nb.classList.add('pop');
-      const f=document.createElement('span');f.className='float';f.textContent='+5 XP';f.style.left=(rc.left+rc.width/2)+'px';f.style.top=(rc.top-22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}renderStats();petKey='';renderPet();checkMissions()}
+      const f=document.createElement('span');f.className='float';f.textContent='+5 XP';f.style.left=(rc.left+rc.width/2)+'px';f.style.top=(rc.top-22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}renderStats();petKey='';renderPet();checkMissions();checkBadges();renderDex()}
   if(dl){const i=S.habits.findIndex(x=>x.id==dl.dataset.d),[h]=S.habits.splice(i,1);save();renderHabits();renderStats();renderMissions();
     toast(`'${h.name}' 삭제됨`,()=>{S.habits.splice(i,0,h);save();renderHabits();renderStats();renderMissions()})}
 };
 
 if(S.coins===undefined)S.coins=30+Math.floor(Object.values(S.log).reduce((a,b)=>a+(b.min||0),0)/5);
 S.owned=S.owned||[];S.equip=S.equip||{hat:'',bg:''};
-if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.xp)}
+if(S.lifeXp===undefined)S.lifeXp=S.xp;
+if(!('kind' in S))S.kind='basic';
+S.ps=S.ps||{m:0,n:0,min:0,long:0,hab:0};S.dex=S.dex||[];S.badges=S.badges||{};
+S.cnt=S.cnt||{early:0,night:0,long:Object.values(S.log).filter(l=>(l.max||0)>=90).length};
+if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.lifeXp)}
 save();renderCoins();
-total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();
+total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();renderDex();checkBadges(true);
 }
 </script>
 <script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
