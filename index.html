@@ -58,7 +58,7 @@ a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
   <h1>몽글이 집중 타이머</h1>
-  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#shop" aria-label="코인, 상점으로 이동">🪙 0</a></div>
+  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">🪙 0</a></div>
 </div></header>
 
 <style>
@@ -93,7 +93,10 @@ a.pill{background:var(--acc);color:#1b2140}
 .t{position:absolute;inset:14%;border-radius:50%;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-weight:400}
 .t span{font-family:Jua,sans-serif;font-size:clamp(42px,10vw,56px);line-height:1}
 .t small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute);margin-top:4px}
-.xpinfo{font-weight:700;color:var(--hl);text-align:center;font-size:15px}
+.xpinfo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:28px;color:var(--mute);font-size:14px}
+.xpinfo .xp{font:20px Jua,sans-serif;color:var(--hl)}
+.xpinfo .bn{font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--acc);color:#1b2140}
+.xpinfo .bn.low,.xpinfo .bn.lk{background:var(--main2);color:var(--ink)}
 .setp{display:grid;gap:10px;justify-items:center;background:var(--main2);border-radius:18px;padding:12px;width:100%;max-width:340px}
 .setp .chip{background:var(--card)}
 .setp .chip[aria-pressed=true]{background:var(--ink)}
@@ -106,6 +109,7 @@ a.pill{background:var(--acc);color:#1b2140}
 .go{background:var(--acc);color:#1b2140;font-size:18px;padding:0 34px}
 .ghost{background:var(--main2);color:var(--ink)}
 </style>
+<div class="pane" id="p-home">
 <section class="hero"><div class="wrap">
   <div class="card play">
     <div class="pet" id="pet">
@@ -131,6 +135,8 @@ a.pill{background:var(--acc);color:#1b2140}
         <div class="presets" id="presets"></div>
         <form class="custom" id="customForm"><input type="number" id="customIn" min="1" max="180" step="1" inputmode="numeric" placeholder="직접" aria-label="시간 직접 입력(분)"><span>분</span><button class="ghost">설정</button></form>
         <p>보너스: 25분 ×1.2 · 50분 ×1.5 · 90분 ×2</p>
+        <label class="sw"><input type="checkbox" id="strictIn"> 집중 지키기 모드</label>
+        <p class="swnote">켜면 집중하는 동안 화면이 꺼지지 않아요. 중간에 앱을 벗어나면 몽글이가 서운해하고, 그 집중은 경험치를 70%만 받아요.</p>
       </div>
       <div class="xpinfo" id="xpInfo"></div>
       <div class="ctrl">
@@ -140,7 +146,8 @@ a.pill{background:var(--acc);color:#1b2140}
     </div>
   </div>
 </div></section>
-
+<section class="low"><div class="wrap"><div class="card todo" id="todo"></div></div></section>
+</div>
 <style>
 .low{padding:24px 0 40px}
 .lowgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
@@ -171,18 +178,51 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .empty{color:var(--mute);font-size:15px;padding:8px 2px}
 .note{font-size:13px;color:var(--mute);margin:12px 0 0}
 </style>
-<section class="low"><div class="wrap lowgrid">
-  <div class="card">
-    <h2>오늘의 미션<small>매일 바뀌어요</small></h2>
-    <ul class="mis" id="missions"></ul>
-  </div>
-  <div class="card">
-    <h2>오늘의 습관</h2>
-    <form class="add" id="addForm"><input id="habitIn" maxlength="40" placeholder="예: 물 2L 마시기" aria-label="새 습관"><button>추가</button></form>
-    <ul class="hab" id="habits"></ul>
-    <p class="note">습관 하나 체크할 때마다 경험치 +5</p>
-  </div>
-
+<style>
+.shop{padding:0 0 32px}
+.shophead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shophead h2{font-size:26px}
+.coins{font-family:Jua,sans-serif;font-size:26px;color:var(--ink)}
+.shop .modes{justify-content:flex-start;margin-top:12px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+.item{background:var(--main2);border-radius:18px;padding:10px;display:grid;gap:6px;text-align:center}
+.pv{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;line-height:0}
+.pv:not([class*=bg-]){background:var(--card)}
+.pv svg{width:82%}
+.item b{font-size:15px}
+.tag{font-size:12px;color:var(--mute);min-height:1.2em}
+.item button{width:100%;background:var(--acc);color:#1b2140}
+.item button.own{background:var(--card);color:var(--ink)}
+.item button.on{background:var(--ink);color:var(--card)}
+.item button:disabled{opacity:.55;cursor:default}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.dx{background:var(--main2);border-radius:16px;padding:8px;text-align:center;display:grid;gap:2px;align-content:start}
+.dx b{font-size:14px}
+.sil2 *{fill:var(--sil)!important;stroke:var(--sil)!important}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
+.bd{background:var(--main2);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:4px;justify-items:center;align-content:start}
+.bd i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:Jua,sans-serif;font-size:18px;background:var(--card);color:var(--mute)}
+.bd.got i{background:var(--acc);color:#1b2140}
+.bd b{font-size:13px}
+.bd span{font-size:12px;color:var(--mute);line-height:1.3}
+.bd .pb{width:100%;height:5px;background:var(--card);border-radius:9px;overflow:hidden}
+.bd .pb u{display:block;height:100%;background:var(--main)}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center}
+.mbox h2{font-size:26px}.mbox p{margin:0;color:var(--mute)}
+.mbox .pv{width:150px}
+.mbox .pv[hidden]{display:none}
+.grad{margin-top:4px}
+.season{margin-top:14px;border-radius:18px;padding:14px 16px;background:linear-gradient(120deg,#34519e,#7ea2e8);color:#fff;display:grid;gap:8px}
+.season b{font-family:Jua,sans-serif;font-weight:400;font-size:22px}
+.season small{opacity:.9;font-size:14px}
+.season .pb{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+.season .pb i{display:block;height:100%;background:#fff}
+.season[hidden]{display:none}
+.item .lim{font-size:12px;font-weight:800;color:#e8505b}
+.item.prem{background:linear-gradient(160deg,var(--main2),color-mix(in srgb,var(--acc) 30%,var(--main2)))}
+</style>
 <style>
 .streak{display:flex;align-items:baseline;gap:8px;margin-bottom:14px}
 .streak b{font-family:Jua,sans-serif;font-weight:400;font-size:48px;line-height:1;color:var(--hl)}
@@ -209,6 +249,22 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .calinfo b{color:var(--hl)}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
 </style>
+<div class="pane" id="p-today" hidden>
+<section class="low"><div class="wrap lowgrid">
+  <div class="card">
+    <h2>오늘의 미션<small>매일 바뀌어요</small></h2>
+    <ul class="mis" id="missions"></ul>
+  </div>
+  <div class="card">
+    <h2>오늘의 습관</h2>
+    <form class="add" id="addForm"><input id="habitIn" maxlength="40" placeholder="예: 물 2L 마시기" aria-label="새 습관"><button>추가</button></form>
+    <ul class="hab" id="habits"></ul>
+    <p class="note">습관 하나 체크할 때마다 경험치 +5</p>
+  </div>
+</div></section>
+</div>
+<div class="pane" id="p-records" hidden>
+<section class="low"><div class="wrap lowgrid">
   <div class="card">
     <h2>기록</h2>
     <div class="streak"><b id="sStreak">0</b><span id="sStreakTxt">일 연속 · 오늘 집중하면 시작돼요</span></div>
@@ -221,66 +277,30 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     <div class="cal" id="cal"></div>
     <div class="calinfo" id="calInfo"></div>
     <div class="legend"><span>날짜를 누르면 그날 기록이 보여요</span><span>진할수록 오래 집중</span></div>
-    <p class="note">기록은 이 브라우저에만 저장돼요.</p>
-  </div>
-</div></section>
-
-<style>
-.shop{padding:0 0 48px}
-.shophead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.shophead h2{font-size:26px}
-.coins{font-family:Jua,sans-serif;font-size:26px;color:var(--ink)}
-.shop .modes{justify-content:flex-start;margin-top:12px}
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
-.item{background:var(--main2);border-radius:18px;padding:10px;display:grid;gap:6px;text-align:center}
-.pv{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;line-height:0}
-.pv:not([class*=bg-]){background:var(--card)}
-.pv svg{width:82%}
-.item b{font-size:15px}
-.tag{font-size:12px;color:var(--mute);min-height:1.2em}
-.item button{width:100%;background:var(--acc);color:#1b2140}
-.item button.own{background:var(--card);color:var(--ink)}
-.item button.on{background:var(--ink);color:var(--card)}
-.item button:disabled{opacity:.55;cursor:default}
-.dex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.dx{background:var(--main2);border-radius:16px;padding:8px;text-align:center;display:grid;gap:2px;align-content:start}
-.dx b{font-size:14px}
-.sil2 *{fill:var(--sil)!important;stroke:var(--sil)!important}
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
-.bd{background:var(--main2);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:4px;justify-items:center;align-content:start}
-.bd i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:Jua,sans-serif;font-size:18px;background:var(--card);color:var(--mute)}
-.bd.got i{background:var(--acc);color:#1b2140}
-.bd b{font-size:13px}
-.bd span{font-size:12px;color:var(--mute);line-height:1.3}
-.bd .pb{width:100%;height:5px;background:var(--card);border-radius:9px;overflow:hidden}
-.bd .pb u{display:block;height:100%;background:var(--main)}
-.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:20;padding:16px}
-.modal[hidden]{display:none}
-.mbox{background:var(--card);border-radius:24px;padding:22px;max-width:380px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center}
-.mbox h2{font-size:26px}.mbox p{margin:0;color:var(--mute)}
-.mbox .pv{width:150px}
-.grad{margin-top:4px}
-.season{margin-top:14px;border-radius:18px;padding:14px 16px;background:linear-gradient(120deg,#34519e,#7ea2e8);color:#fff;display:grid;gap:8px}
-.season b{font-family:Jua,sans-serif;font-weight:400;font-size:22px}
-.season small{opacity:.9;font-size:14px}
-.season .pb{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
-.season .pb i{display:block;height:100%;background:#fff}
-.season[hidden]{display:none}
-.item .lim{font-size:12px;font-weight:800;color:#e8505b}
-.item.prem{background:linear-gradient(160deg,var(--main2),color-mix(in srgb,var(--acc) 30%,var(--main2)))}
-</style>
-<section class="low" style="padding-top:0"><div class="wrap lowgrid">
-  <div class="card">
-    <h2>몽글이 도감<small id="dexCount"></small></h2>
-    <p class="note" id="dexNow" style="margin:0"></p>
-    <div class="dex" id="dex"></div>
   </div>
   <div class="card">
     <h2>배지<small id="badgeCount"></small></h2>
     <div class="badges" id="badges"></div>
   </div>
+  <div class="card">
+    <h2>백업</h2>
+    <p class="note" id="bkInfo" style="margin:0 0 12px"></p>
+    <div class="ctrl" style="justify-content:flex-start"><button class="go" id="bkCopy">백업 코드 복사</button><button class="ghost" id="bkShow">복원하기</button></div>
+    <textarea id="bkOut" readonly hidden aria-label="백업 코드"></textarea>
+    <div id="bkRestore" hidden><textarea id="bkIn" placeholder="저장해 둔 백업 코드를 붙여넣으세요" aria-label="백업 코드 붙여넣기"></textarea><button class="go" id="bkDo" style="margin-top:8px">이 코드로 복원</button></div>
+    <p class="note">기록은 이 기기의 브라우저에만 저장돼요. 백업 코드를 메모장이나 카톡 '나에게 보내기'에 저장해 두면, 폰을 바꾸거나 데이터가 지워져도 몽글이를 되살릴 수 있어요.</p>
+    <button class="ghost" id="helpAgain" style="margin-top:12px">처음 안내 다시 보기</button>
+  </div>
 </div></section>
-
+</div>
+<div class="pane" id="p-closet" hidden>
+<section class="low"><div class="wrap">
+  <div class="card">
+    <h2>몽글이 도감<small id="dexCount"></small></h2>
+    <p class="note" id="dexNow" style="margin:0"></p>
+    <div class="dex" id="dex"></div>
+  </div>
+</div></section>
 <section class="shop" id="shop"><div class="wrap"><div class="card">
   <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">🪙 0</span></div>
   <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
@@ -288,9 +308,39 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
   <div class="items" id="items"></div>
 </div></div></section>
+</div>
+<nav class="tabs" id="tabs" aria-label="화면 이동">
+  <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+  <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>오늘<i class="dot" id="dotToday" hidden></i></a>
+  <a href="#records" data-t="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>기록</a>
+  <a href="#closet" data-t="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>꾸미기<i class="dot" id="dotCloset" hidden></i></a>
+</nav>
 
 <style>
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--ink);color:var(--card);padding:10px 12px 10px 20px;border-radius:16px;font-weight:700;transition:opacity .25s,transform .25s,visibility .25s;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:9}
+.pane[hidden]{display:none}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--main2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(8px,calc(50% - 300px)) calc(6px + env(safe-area-inset-bottom))}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700}
+.tabs a[aria-current=page]{color:var(--hl);background:var(--main2)}
+.tabs a:focus-visible{outline:3px solid var(--acc)}
+.tabs svg{width:24px;height:24px}
+.tabs .dot{position:absolute;top:7px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:#e8505b}
+.todo{display:grid;gap:10px}
+.todo h2{font-size:24px}
+.todo .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.todo a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--main2);border-radius:16px;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:700;min-height:44px}
+.todo a span{color:var(--hl);white-space:nowrap}
+.todo a.warn{background:color-mix(in srgb,#e8505b 16%,var(--main2))}
+textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:2px solid var(--main2);background:transparent;color:var(--ink);padding:10px;font:14px/1.4 ui-monospace,monospace;resize:vertical;overflow-wrap:anywhere}
+.sw{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--main)}
+.setp .swnote{margin:-6px 0 0}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--main2)}
+.dots i.on{background:var(--main);width:20px;border-radius:4px}
+.sil{position:relative;width:72px!important}
+.sil::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font:26px Jua,sans-serif;color:var(--hl)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;visibility:hidden;background:var(--ink);color:var(--card);padding:10px 12px 10px 20px;border-radius:16px;font-weight:700;transition:opacity .25s,transform .25s,visibility .25s;width:max-content;max-width:calc(100% - 32px);display:flex;align-items:center;gap:12px;z-index:9}
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .toast:not(:has(button:not([hidden]))){padding-right:20px}
 .toast button{background:var(--acc);color:#1b2140;min-height:36px;padding:0 14px;border-radius:10px}
@@ -300,6 +350,13 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   <h2 id="mTitle">졸업시킬까요?</h2>
   <p id="mText"></p>
   <div class="ctrl"><button class="ghost" id="mNo">아직이요</button><button class="go" id="mYes">졸업시키기</button></div>
+</div></div>
+<div class="modal" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="oTitle"><div class="mbox">
+  <div class="pv" id="oPet"></div>
+  <h2 id="oTitle"></h2>
+  <p id="oText"></p>
+  <div class="dots" id="oDots"></div>
+  <div class="ctrl"><button class="ghost" id="oSkip">건너뛰기</button><button class="go" id="oNext">다음</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>되돌리기</button></div>
 
@@ -377,7 +434,7 @@ function hatSvg(id,x,top,w){
   return '';
 }
 let gidN=0;
-function petSvg(st,face,hat,kind){
+function petSvg(st,face,hat,kind,plain){
   const K=KINDS[kind||curKind()];
   if(st===0)return `<svg viewBox="0 0 200 200"><ellipse cx="100" cy="184" rx="56" ry="9" fill="#000" opacity=".12"/><ellipse class="ol" cx="100" cy="112" rx="58" ry="72" fill="#fff6dc" stroke-width="4"/><circle cx="78" cy="86" r="10" fill="#ffc83d"/><circle cx="122" cy="128" r="13" fill="#ff8fb1"/><circle cx="92" cy="150" r="7" fill="#4f6ef7"/><path d="M70 104 l12 10 l10 -12 l12 12 l12 -10" fill="none" stroke="#1b2140" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${hat?hatSvg(hat,100,40,88):''}</svg>`;
   const r=st===4?62:46+st*6,cy=118,ex=[100-r*.36,100+r*.36],D='#1b2140';
@@ -394,8 +451,8 @@ function petSvg(st,face,hat,kind){
   let defs='',back='',ears='',top='',arms='',fx='';
   if(st>=4){defs=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${K.g[0]}"/><stop offset=".5" stop-color="${K.g[1]}"/><stop offset="1" stop-color="${K.g[2]}"/></linearGradient></defs>`;
     const wing=`<path class="ol" d="M50 100 C40 52 14 22 4 34 C-4 66 6 108 48 126 Z" fill="#f4efff" stroke-width="4" stroke-linejoin="round"/><path d="M16 50 C22 76 32 96 46 108 M8 78 C16 96 28 110 46 118" fill="none" stroke="${K.g[1]}" stroke-width="3" stroke-linecap="round"/>`;
-    back=`<g class="wing">${wing}</g><g transform="translate(200 0) scale(-1 1)"><g class="wing">${wing}</g></g>`;
-    fx=[[22,34,7],[178,30,6],[16,150,5],[184,140,7],[150,16,4]].map(([x,y,k],i)=>`<path class="tw" style="animation-delay:${i*.4}s" d="M${x} ${y-k} Q${x} ${y} ${x+k} ${y} Q${x} ${y} ${x} ${y+k} Q${x} ${y} ${x-k} ${y} Q${x} ${y} ${x} ${y-k}Z" fill="#ffd23f"/>`).join('')}
+    if(!plain)back=`<g class="wing">${wing}</g><g transform="translate(200 0) scale(-1 1)"><g class="wing">${wing}</g></g>`;
+    if(!plain)fx=[[22,34,7],[178,30,6],[16,150,5],[184,140,7],[150,16,4]].map(([x,y,k],i)=>`<path class="tw" style="animation-delay:${i*.4}s" d="M${x} ${y-k} Q${x} ${y} ${x+k} ${y} Q${x} ${y} ${x} ${y+k} Q${x} ${y} ${x-k} ${y} Q${x} ${y} ${x} ${y-k}Z" fill="#ffd23f"/>`).join('')}
   if(st>=3)ears=`<path class="ol" d="M${100-r*.7} ${cy-r*.55} q-14 -40 14 -46 q10 20 6 40z" fill="${body}" stroke-width="4" stroke-linejoin="round"/><path class="ol" d="M${100+r*.7} ${cy-r*.55} q14 -40 -14 -46 q-10 20 -6 40z" fill="${body}" stroke-width="4" stroke-linejoin="round"/>`;
   if(st>=3)arms=[-1,1].map(k=>`<ellipse class="ol" cx="${100+k*r*.93}" cy="${cy+r*.42}" rx="9" ry="14" transform="rotate(${k*-28} ${100+k*r*.93} ${cy+r*.42})" fill="${body}" stroke-width="4"/>`).join('');
   if(hat)top=hatSvg(hat,100,cy-r,r*1.6);
@@ -404,24 +461,24 @@ function petSvg(st,face,hat,kind){
   return `<svg viewBox="0 0 200 200">${defs}<ellipse cx="100" cy="184" rx="${r}" ry="9" fill="#000" opacity=".12"/>${back}${ears}<path class="ol" d="M${100-r} ${cy} a${r} ${r} 0 0 1 ${r*2} 0 q0 ${r*.95} -${r} ${r*.95} q-${r} 0 -${r} -${r*.95}z" fill="${body}" stroke-width="4"/>${arms}${eyes}<ellipse cx="${100-r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/><ellipse cx="${100+r*.6}" cy="${cy+18}" rx="9" ry="5" fill="#ff8fb1" opacity=".8"/>${mouth}${top}${fx}</svg>`;
 }
 
-let petKey='';
+let petKey='',sulkUntil=0;
 function renderPet(){
   const st=stageOf(S.xp);
   if(!S.kind&&st>=2){S.kind=decideKind();save();toast(`알고 보니 ${KINDS[S.kind].n}였어요!`);renderDex()}
-  const k=curKind(),m=moodOf(),face=running?'focus':m,E=S.equip,key=[st,face,E.hat,E.bg,k].join();
+  const k=curKind(),m=moodOf(),face=Date.now()<sulkUntil?'sad':running?'focus':m,E=S.equip,key=[st,face,E.hat,E.bg,k].join();
   if(key!==petKey){$('petBtn').innerHTML=petSvg(st,face,E.hat);$('petBtn').className='petbtn'+(E.bg?' bg-'+E.bg:'');petKey=key}
   $('stage').textContent=petName(st,k);
   $('mood').innerHTML=st?`기분 <b>${'♥'.repeat(MOOD[m][1])}${'♡'.repeat(3-MOOD[m][1])}</b> ${MOOD[m][0]}`:'';
   if(!running)$('say').textContent=st?MOOD[m][2][0]:STAGES[0][2];
   const lv=levelOf(S.lifeXp);
-  $('pLv').textContent=`Lv.${lv} · 다음 레벨까지 ${lvXp(lv+1)-S.lifeXp} XP`;
+  $('pLv').textContent=`Lv.${lv}`;$('pLv').title=`다음 레벨까지 ${lvXp(lv+1)-S.lifeXp} XP`;
   const next=STAGES[st+1];
   if(next){const a=STAGES[st][0];$('xpFill').style.width=((S.xp-a)/(next[0]-a)*100)+'%';$('xpTxt').textContent=`다음 모습까지 ${next[0]-S.xp} XP`;$('sil').innerHTML=petSvg(st+1,'normal');$('sil').hidden=false;$('gradBtn').hidden=true}
   else{$('xpFill').style.width='100%';$('xpTxt').textContent='다 자랐어요! 졸업하면 새 알을 받아요';$('sil').hidden=true;$('gradBtn').hidden=false}
   if(st>S.maxSt){S.maxSt=st;S.maxLv=Math.max(S.maxLv,lv);toast(`🎉 ${petName(st,k)}(으)로 성장했어요! 코인 +50`);addCoins(50)}
   else if(lv>S.maxLv){S.maxLv=lv;toast(`레벨 업! Lv.${lv} · 코인 +20`);addCoins(20)}
 }
-function addCoins(n){S.coins=Math.max(0,S.coins+n);save();renderCoins()}
+function addCoins(n){S.coins=Math.max(0,S.coins+n);save();renderCoins();if($('todo').innerHTML)renderTodo()}
 function renderCoins(){$('pCoin').textContent='🪙 '+S.coins;$('shopCoins').textContent='🪙 '+S.coins;renderShop()}
 
 /* shop */
@@ -499,6 +556,7 @@ function checkMissions(){
   renderMissions();
 }
 function renderMissions(){
+  if($('todo'))setTimeout(renderTodo,0);
   const got=S.missions[today()]||[];
   $('missions').innerHTML=todaysMissions().map(m=>{const ok=got.includes(m.id),p=Math.min(1,prog(m)/m.g);
     return `<li class="${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span class="mt">${m.t}</span><span class="rw">+${m.xp}</span><span class="pb"><i style="width:${ok?100:p*100}%"></i></span></li>`}).join('');
@@ -510,8 +568,9 @@ const BONUS=[[90,2,'×2 최고 보너스'],[50,1.5,'×1.5 보너스'],[25,1.2,'�
 const bonusOf=min=>BONUS.find(b=>min>=b[0]);
 const xpFor=min=>Math.round(min*bonusOf(min)[1]);
 function renderXpInfo(){
-  if(mode!=='focus'){$('xpInfo').textContent='휴식 시간엔 경험치가 없어요';return}
-  const min=Math.round(total/60);$('xpInfo').textContent=`완료하면 +${xpFor(min)} XP · ${bonusOf(min)[2]}`;
+  if(mode!=='focus'){$('xpInfo').textContent='쉬는 시간이에요';return}
+  const min=Math.round(total/60),m=bonusOf(min)[1];
+  $('xpInfo').innerHTML=`<span class="xp">+${xpFor(min)} XP</span>`+(m>1?`<span class="bn">보너스 ×${m}</span>`:m<1?`<span class="bn low">짧은 집중 ×${m}</span>`:'')+(S.strict?'<span class="bn lk">지키기 모드</span>':'');
 }
 function renderPresets(){$('presets').innerHTML=(mode==='focus'?[15,25,50,90]:[5,10,15]).map(m=>`<button class="chip" data-m="${m}" aria-pressed="${m*60===total}">${m}분</button>`).join('')}
 function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -526,11 +585,11 @@ function panel(open){$('setPanel').hidden=!open;$('timeBtn').setAttribute('aria-
 function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 있어요');return}total=left=min*60;if(mode==='focus')S.focusMin=min;else S.breakMin=min;save();renderPresets();renderXpInfo();draw()}
 function setMode(m){if(running)return;mode=m;$('mFocus').setAttribute('aria-pressed',m==='focus');$('mBreak').setAttribute('aria-pressed',m==='break');setLen(m==='focus'?S.focusMin:(S.breakMin||5))}
 function beep(){try{if(!ac)return;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
-function stopRun(label){clearInterval(tick);running=false;$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
+function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
 function start(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(running){left=(endAt-Date.now())/1000;stopRun('계속');return}
-  panel(false);running=true;endAt=Date.now()+left*1000;$('start').textContent='일시정지';
+  panel(false);if(left>=total-1)leaves=0;running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
   $('pet').classList.add('run');renderPet();$('say').textContent=mode==='focus'?'몽글이도 같이 집중하는 중…':'푹 쉬는 중… 쿨쿨';draw();
   tick=setInterval(()=>{left=(endAt-Date.now())/1000;if(left<=0)finish();else draw()},250);
 }
@@ -540,7 +599,7 @@ function finish(){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
     const hr=new Date().getHours(),P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
     if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
-    stopRun('시작');const gain=xpFor(min),c=Math.max(1,Math.floor(min/5));toast(`집중 완료! 경험치 +${gain} · 코인 +${c}`);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
+    stopRun('시작');const gain=leaves?Math.round(xpFor(min)*.7):xpFor(min),c=Math.max(1,Math.floor(min/5));toast(leaves?`집중 완료! 자리를 비워서 경험치는 +${gain} · 코인 +${c}`:`집중 완료! 경험치 +${gain} · 코인 +${c}`);leaves=0;addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
   }else{stopRun('시작');toast('휴식 끝! 다시 집중해 볼까요?');setMode('focus')}
 }
 function reset(){left=total;stopRun('시작')}
@@ -557,6 +616,7 @@ $('petBtn').onclick=()=>{
 /* habits */
 function habitStreak(h){let d=today(),n=0;if(!h.done[d])d=dayShift(d,-1);while(h.done[d]){n++;d=dayShift(d,-1)}return n}
 function renderHabits(){
+  setTimeout(renderTodo,0);
   const d=today();
   $('habits').innerHTML=S.habits.length?S.habits.map(h=>{const on=!!h.done[d],k=habitStreak(h);return `<li class="${on?'done':''}"><button class="chk" data-c="${h.id}" aria-label="${esc(h.name)} 체크">${on?'✓':''}</button><span class="nm">${esc(h.name)}</span><span class="st">${k?k+'일째':''}</span><button class="del" data-d="${h.id}" aria-label="${esc(h.name)} 삭제">×</button></li>`}).join(''):'<li class="empty">위에서 첫 습관을 추가해 보세요</li>';
 }
@@ -604,21 +664,20 @@ function renderDex(){
   $('dexNow').textContent=S.kind?`지금 키우는 몽글이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 아침 ${P.m}분 · 밤 ${P.n}분 · 90분 집중 ${P.long}번 · 습관 ${P.hab}번`;
   $('dex').innerHTML=KORDER.map(k=>{const n=S.dex.filter(x=>x.k===k).length;
     return n?`<div class="dx"><div class="pv">${petSvg(4,'happy',null,k)}</div><b>${KINDS[k].n}</b><span class="tag">${n}마리 졸업</span></div>`
-            :`<div class="dx"><div class="pv sil2">${petSvg(4,'normal',null,k)}</div><b>???</b><span class="tag">${KINDS[k].hint}</span></div>`}).join('');
+            :`<div class="dx"><div class="pv sil2">${petSvg(4,'normal',null,k,true)}</div><b>???</b><span class="tag">${KINDS[k].hint}</span></div>`}).join('');
 }
-$('gradBtn').onclick=()=>{
-  const k=curKind();$('mPet').innerHTML=petSvg(4,'happy',null,k);
-  $('mTitle').textContent=`${petName(4,k)} 졸업!`;
-  $('mText').textContent='도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.';
-  $('modal').hidden=false;$('mYes').focus();
-};
+let onYes=null;
+function ask(title,text,yes,fn,pet){$('mTitle').textContent=title;$('mText').textContent=text;$('mYes').textContent=yes;$('mPet').innerHTML=pet||'';$('mPet').hidden=!pet;onYes=fn;$('modal').hidden=false;$('mYes').focus()}
 $('mNo').onclick=()=>{$('modal').hidden=true};
 $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
-$('mYes').onclick=()=>{
-  const k=curKind();$('modal').hidden=true;
-  S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,hab:0};S.maxSt=0;petKey='';
-  toast(`🎓 ${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`);addCoins(100);save();renderPet();renderDex();checkBadges();
-  window.scrollTo({top:0,behavior:'smooth'});
+$('mYes').onclick=()=>{$('modal').hidden=true;onYes&&onYes()};
+$('gradBtn').onclick=()=>{
+  const k=curKind();
+  ask(`${petName(4,k)} 졸업!`,'도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.','졸업시키기',()=>{
+    S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,hab:0};S.maxSt=0;petKey='';
+    toast(`🎓 ${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`);addCoins(100);save();renderPet();renderDex();checkBadges();renderTodo();
+    window.scrollTo({top:0,behavior:'smooth'});
+  },petSvg(4,'happy',null,k));
 };
 
 /* badges */
@@ -646,6 +705,80 @@ function renderBadges(){
   $('badges').innerHTML=BADGES.map(b=>{const got=S.badges[b.id],p=Math.min(1,b.p()/b.t);
     return `<div class="bd${got?' got':''}"><i>${b.g}</i><b>${b.n}</b><span>${got?got.slice(5).replace('-','/')+' 획득':b.d}</span>${got?'':`<span class="pb"><u style="width:${p*100}%"></u></span>`}</div>`}).join('');
 }
+
+/* tabs */
+const TABS=['home','today','records','closet'];
+function showTab(){
+  let t=location.hash.slice(1);if(!TABS.includes(t))t='home';
+  TABS.forEach(x=>{$('p-'+x).hidden=x!==t});
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showTab);
+
+/* home summary */
+function renderTodo(){
+  const d=today(),got=(S.missions[d]||[]).length,hd=S.habits.filter(h=>h.done[d]).length,se=curSeason();
+  const old=!S.lastBackup||S.lastBackup<dayShift(d,-7),worth=S.lifeXp>=100;
+  let h=`<h2>오늘 할 일</h2><div class="rows">`+
+    `<a href="#today">오늘의 미션<span>${got}/3</span></a>`+
+    `<a href="#today">오늘의 습관<span>${hd}/${S.habits.length}</span></a>`;
+  if(stageOf(S.xp)===4)h+=`<a href="#home" id="todoGrad">몽글이가 다 자랐어요<span>졸업하기 ›</span></a>`;
+  if(se&&!S.owned.includes(se.reward))h+=`<a href="#closet">${se.n} 이벤트<span>${Math.min(se.goal,seasonMin(se))}/${se.goal}분</span></a>`;
+  if(old&&worth)h+=`<a href="#records" class="warn">백업한 지 오래됐어요<span>백업하기 ›</span></a>`;
+  $('todo').innerHTML=h+'</div>';
+  $('dotToday').hidden=got>=3&&hd>=S.habits.length;
+  const se2=curSeason();$('dotCloset').hidden=!ITEMS.some(i=>!i.prem&&!i.ev&&i.p<=S.coins&&!S.owned.includes(i.id)&&(!i.season||(se2&&se2.id===i.season)));
+}
+$('todo').onclick=e=>{if(e.target.closest('#todoGrad')){e.preventDefault();$('gradBtn').click()}};
+
+/* backup */
+function bkCode(){return 'MG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function renderBk(){$('bkInfo').textContent=S.lastBackup?`마지막 백업: ${S.lastBackup}`:'아직 백업한 적이 없어요'}
+$('bkCopy').onclick=()=>{
+  const code=bkCode(),out=$('bkOut');S.lastBackup=today();save();renderBk();renderTodo();
+  const show=()=>{out.hidden=false;out.value=code;out.focus();out.select();toast('코드를 길게 눌러 복사한 뒤, 안전한 곳에 저장해 두세요')};
+  try{navigator.clipboard.writeText(code).then(()=>{out.hidden=true;toast('백업 코드를 복사했어요! 메모장 등에 붙여넣어 두세요')},show)}catch(e){show()}
+};
+$('bkShow').onclick=()=>{$('bkRestore').hidden=!$('bkRestore').hidden;if(!$('bkRestore').hidden)$('bkIn').focus()};
+$('bkDo').onclick=()=>{
+  let data;
+  try{const c=$('bkIn').value.trim();if(!c.startsWith('MG1.'))throw 0;data=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(typeof data.xp!=='number'||typeof data.log!=='object')throw 0}
+  catch(e){toast('백업 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여넣었는지 확인해 주세요');return}
+  const st=stageOf(data.xp),k=data.kind||'cloud';
+  ask('이 백업으로 되돌릴까요?',`백업 속 몽글이: ${petName(st,k)} · 코인 ${data.coins||0}개. 지금 이 기기의 기록은 백업 내용으로 바뀌어요.`,'복원하기',()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    S=Object.assign(S,data);save();location.reload();
+  },petSvg(st,'happy',null,k));
+};
+
+/* onboarding */
+const ONB=[
+  ['몽글이 알을 받았어요!','타이머로 집중하면 경험치가 쌓여 알이 깨어나고 무럭무럭 자라요. 오래 집중할수록 보너스가 커져요.',()=>petSvg(0,'happy')],
+  ['매일 습관과 미션','오늘 탭에서 습관을 체크하고 미션을 깨면 코인이 쌓여요. 매일 들르면 몽글이 기분도 좋아져요.',()=>petSvg(2,'happy',null,'basic')],
+  ['꾸미고, 모으고','코인으로 모자와 배경을 사고, 다 자란 몽글이를 졸업시켜 도감을 채워 보세요.',()=>petSvg(4,'happy','crown','basic')]];
+let oi=0;
+function renderOnb(){const o=ONB[oi];$('oTitle').textContent=o[0];$('oText').textContent=o[1];$('oPet').innerHTML=o[2]();$('oDots').innerHTML=ONB.map((_,i)=>`<i class="${i===oi?'on':''}"></i>`).join('');$('oNext').textContent=oi<ONB.length-1?'다음':'시작하기';$('oSkip').hidden=oi===ONB.length-1}
+function openOnb(){oi=0;renderOnb();$('onb').hidden=false;$('oNext').focus()}
+function closeOnb(){$('onb').hidden=true;S.onboarded=true;save()}
+$('oNext').onclick=()=>{if(oi<ONB.length-1){oi++;renderOnb()}else closeOnb()};
+$('oSkip').onclick=closeOnb;
+$('helpAgain').onclick=openOnb;
+
+/* focus guard */
+let wl=null,awayAt=0,leaves=0;
+async function lockScreen(){try{if(S.strict&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+function unlockScreen(){try{wl&&wl.release()}catch(e){}wl=null}
+$('strictIn').onchange=e=>{S.strict=e.target.checked;save();renderXpInfo();toast(S.strict?'집중 지키기 모드를 켰어요':'집중 지키기 모드를 껐어요')};
+document.addEventListener('visibilitychange',()=>{
+  if(!(running&&mode==='focus'&&S.strict))return;
+  if(document.hidden){awayAt=Date.now();return}
+  lockScreen();
+  if(awayAt&&Date.now()-awayAt>3000){leaves++;sulkUntil=Date.now()+8000;petKey='';renderPet();
+    $('say').textContent='어디 다녀왔어요…? 몽글이가 서운해해요';toast('집중 중에 자리를 비웠어요. 이번 집중은 경험치가 70%만 쌓여요');
+    setTimeout(()=>{petKey='';renderPet();if(running)$('say').textContent='다시 같이 집중해요!'},8100)}
+  awayAt=0;
+});
 
 /* toast */
 let tt,tAt=0;
@@ -678,11 +811,13 @@ if(S.coins===undefined)S.coins=30+Math.floor(Object.values(S.log).reduce((a,b)=>
 S.owned=S.owned||[];S.equip=S.equip||{hat:'',bg:''};
 if(S.lifeXp===undefined)S.lifeXp=S.xp;
 if(!('kind' in S))S.kind='basic';
+if(S.onboarded===undefined)S.onboarded=S.lifeXp>0||Object.keys(S.log).length>0;
 S.ps=S.ps||{m:0,n:0,min:0,long:0,hab:0};S.dex=S.dex||[];S.badges=S.badges||{};
 S.cnt=S.cnt||{early:0,night:0,long:Object.values(S.log).filter(l=>(l.max||0)>=90).length};
 if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.lifeXp)}
 save();renderCoins();
 total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();renderDex();checkBadges(true);checkEvent();
+$('strictIn').checked=!!S.strict;renderXpInfo();renderBk();renderTodo();showTab();if(!S.onboarded)openOnb();
 }
 </script>
 <script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
