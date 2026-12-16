@@ -38,6 +38,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .bg-meadow{background:radial-gradient(circle at 18% 80%,#fff 3px,transparent 4px),radial-gradient(circle at 80% 86%,#ffd23f 3px,transparent 4px),radial-gradient(circle at 60% 74%,#ff8fb1 3px,transparent 4px),linear-gradient(#d6f0ff 0 62%,#8fdc8f 62%)}
 .bg-cherry{background:radial-gradient(circle at 15% 20%,#ff9cc0 5px,transparent 6px),radial-gradient(circle at 82% 30%,#ffb3cf 4px,transparent 5px),radial-gradient(circle at 70% 82%,#ff9cc0 4px,transparent 5px),radial-gradient(circle at 25% 75%,#ffc6da 5px,transparent 6px),linear-gradient(#ffe1ec,#fff6fa)}
 .bg-night{background:radial-gradient(circle at 18% 22%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 72% 14%,#fff 1px,transparent 2px),radial-gradient(circle at 86% 44%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 40% 9%,#fff 1px,transparent 2px),radial-gradient(circle at 80% 18%,#ffe9a8 9px,transparent 10px),linear-gradient(#1d2a6b,#3b4fa8)}
+.bg-snow{background:radial-gradient(#fff 1.6px,transparent 2.4px) 0 0/34px 34px,radial-gradient(#fff 1px,transparent 1.8px) 17px 12px/26px 26px,linear-gradient(#34519e,#9db8ef);animation:snow 7s linear infinite}
+@keyframes snow{to{background-position:0 136px,17px 116px,0 0}}
+.bg-sunrise{background:radial-gradient(circle at 50% 72%,#ffd23f 0 16%,#ffb36b 17% 26%,transparent 27%),linear-gradient(#ff9fb8,#ffc98f 55%,#5e8fd8 55%,#3d6fc0)}
+.bg-rainbow{background:radial-gradient(circle at 50% 100%,transparent 0 38%,#b39dff 38% 44%,#7fb8ff 44% 50%,#8fe0a6 50% 56%,#ffe27a 56% 62%,#ffb08a 62% 68%,#ff8fb1 68% 74%,transparent 74%),linear-gradient(#e3f2ff,#fff)}
 .bg-aurora{background:linear-gradient(160deg,#0e1a4a,#1b6b7a 40%,#7be0b5 58%,#1a2a6c 80%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -256,6 +260,13 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mbox h2{font-size:26px}.mbox p{margin:0;color:var(--mute)}
 .mbox .pv{width:150px}
 .grad{margin-top:4px}
+.season{margin-top:14px;border-radius:18px;padding:14px 16px;background:linear-gradient(120deg,#34519e,#7ea2e8);color:#fff;display:grid;gap:8px}
+.season b{font-family:Jua,sans-serif;font-weight:400;font-size:22px}
+.season small{opacity:.9;font-size:14px}
+.season .pb{height:10px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}
+.season .pb i{display:block;height:100%;background:#fff}
+.season[hidden]{display:none}
+.item .lim{font-size:12px;font-weight:800;color:#e8505b}
 .item.prem{background:linear-gradient(160deg,var(--main2),color-mix(in srgb,var(--acc) 30%,var(--main2)))}
 </style>
 <section class="low" style="padding-top:0"><div class="wrap lowgrid">
@@ -273,6 +284,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 <section class="shop" id="shop"><div class="wrap"><div class="card">
   <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">🪙 0</span></div>
   <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
+  <div class="season" id="season" hidden></div>
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
   <div class="items" id="items"></div>
 </div></div></section>
@@ -356,6 +368,10 @@ function hatSvg(id,x,top,w){
     case 'crown':return `<path ${O} d="M${x-w*.35} ${b} v${-w*.3} l${w*.175} ${w*.15} l${w*.175} ${-w*.22} l${w*.175} ${w*.22} l${w*.175} ${-w*.15} v${w*.3}z" fill="#ffc83d"/><circle cx="${x}" cy="${b-w*.1}" r="4.5" fill="#e8505b"/><circle cx="${x-w*.22}" cy="${b-w*.07}" r="3" fill="#4f6ef7"/><circle cx="${x+w*.22}" cy="${b-w*.07}" r="3" fill="#4f6ef7"/>`;
     case 'wizard':return `<path ${O} d="M${x-w*.42} ${b} L${x+w*.08} ${b-h} L${x+w*.42} ${b}z" fill="#3d4fd8"/><ellipse ${O} cx="${x}" cy="${b}" rx="${w*.6}" ry="9" fill="#3d4fd8"/><circle cx="${x}" cy="${b-h*.4}" r="4" fill="#ffc83d"/><circle cx="${x-w*.14}" cy="${b-h*.16}" r="3" fill="#ffc83d"/><circle cx="${x+w*.12}" cy="${b-h*.66}" r="2.5" fill="#ffc83d"/>`;
     case 'phones':return `<path class="ol" d="M${x-w*.58} ${b+30} q0 -44 ${w*.58} -44 q${w*.58} 0 ${w*.58} 44" fill="none" stroke-width="7" stroke-linecap="round"/><rect ${O} x="${x-w*.58-10}" y="${b+18}" width="20" height="30" rx="9" fill="#ff8fb1"/><rect ${O} x="${x+w*.58-10}" y="${b+18}" width="20" height="30" rx="9" fill="#ff8fb1"/>`;
+    case 'santa':return `<path ${O} d="M${x-w/2} ${b+4} Q${x-w*.4} ${b-w*.62} ${x+w*.08} ${b-w*.64} Q${x+w*.5} ${b-w*.62} ${x+w*.6} ${b-w*.18} L${x+w/2} ${b+4}Z" fill="#e8505b"/><rect ${O} x="${x-w/2-4}" y="${b-4}" width="${w+8}" height="15" rx="7.5" fill="#fff"/><circle ${O} cx="${x+w*.6}" cy="${b-w*.18}" r="9" fill="#fff"/>`;
+    case 'antler':return [-1,1].map(k=>`<path class="ol" d="M${x+k*w*.22} ${b+2} q${k*-4} ${-w*.3} ${k*w*.12} ${-w*.48} M${x+k*w*.24} ${b-w*.22} q${k*w*.12} -2 ${k*w*.2} ${-w*.14} M${x+k*w*.27} ${b-w*.36} q${k*-w*.1} -4 ${k*-w*.12} ${-w*.14}" fill="none" stroke-width="9" stroke-linecap="round"/><path d="M${x+k*w*.22} ${b+2} q${k*-4} ${-w*.3} ${k*w*.12} ${-w*.48} M${x+k*w*.24} ${b-w*.22} q${k*w*.12} -2 ${k*w*.2} ${-w*.14} M${x+k*w*.27} ${b-w*.36} q${k*-w*.1} -4 ${k*-w*.12} ${-w*.14}" fill="none" stroke="#b07a4f" stroke-width="5" stroke-linecap="round"/>`).join('')+`<circle ${O} cx="${x}" cy="${b+w*.62}" r="7" fill="#e8505b"/>`;
+    case 'muff':return `<path class="ol" d="M${x-w*.58} ${b+30} q0 -44 ${w*.58} -44 q${w*.58} 0 ${w*.58} 44" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M${x-w*.58} ${b+30} q0 -44 ${w*.58} -44 q${w*.58} 0 ${w*.58} 44" fill="none" stroke="#e8505b" stroke-width="3.5" stroke-linecap="round"/><circle ${O} cx="${x-w*.58}" cy="${b+32}" r="15" fill="#ffd6e2"/><circle ${O} cx="${x+w*.58}" cy="${b+32}" r="15" fill="#ffd6e2"/>`;
+    case 'flower':return [-2,-1,0,1,2].map(i=>{const fx=x+i*w*.17,fy=b-2-(2-Math.abs(i))*3,c=['#ff8fb1','#ffd23f','#fff','#b39dff','#ff8fb1'][i+2];return [0,72,144,216,288].map(a=>`<circle ${O} cx="${fx+Math.cos(a*Math.PI/180)*5}" cy="${fy+Math.sin(a*Math.PI/180)*5}" r="4.5" fill="${c}" stroke-width="2"/>`).join('')+`<circle cx="${fx}" cy="${fy}" r="3" fill="#ffb300"/>`}).join('');
     case 'horn':{const hh=Math.min(46,h);return `<path ${O} d="M${x-10} ${b} L${x+2} ${b-hh} L${x+10} ${b}z" fill="#fff0a8"/><path d="M${x-6} ${b-10} l13 -4 M${x-3} ${b-22} l9 -3" stroke="#ff8fb1" stroke-width="3"/>`}
   }
   return '';
@@ -411,16 +427,40 @@ function renderCoins(){$('pCoin').textContent='🪙 '+S.coins;$('shopCoins').tex
 /* shop */
 const ITEMS=[
   {id:'bow',k:'hat',n:'리본',p:30},{id:'beanie',k:'hat',n:'털모자',p:60},{id:'straw',k:'hat',n:'밀짚모자',p:80},{id:'phones',k:'hat',n:'헤드폰',p:120},{id:'crown',k:'hat',n:'왕관',p:200},{id:'wizard',k:'hat',n:'마법사 모자',p:300},{id:'horn',k:'hat',n:'유니콘 뿔',prem:1},
-  {id:'sky',k:'bg',n:'맑은 하늘',p:40},{id:'sunset',k:'bg',n:'노을',p:60},{id:'sea',k:'bg',n:'바다',p:80},{id:'meadow',k:'bg',n:'초원',p:100},{id:'cherry',k:'bg',n:'벚꽃',p:150},{id:'night',k:'bg',n:'밤하늘',p:200},{id:'aurora',k:'bg',n:'오로라',prem:1}];
+  {id:'santa',k:'hat',n:'산타 모자',p:150,season:'winter'},{id:'antler',k:'hat',n:'루돌프 뿔',prem:1,season:'winter'},
+  {id:'muff',k:'hat',n:'털 귀마개',p:150,season:'newyear'},{id:'flower',k:'hat',n:'꽃 화관',p:150,season:'spring'},
+  {id:'sky',k:'bg',n:'맑은 하늘',p:40},{id:'sunset',k:'bg',n:'노을',p:60},{id:'sea',k:'bg',n:'바다',p:80},{id:'meadow',k:'bg',n:'초원',p:100},{id:'cherry',k:'bg',n:'벚꽃',p:150},{id:'night',k:'bg',n:'밤하늘',p:200},{id:'aurora',k:'bg',n:'오로라',prem:1},
+  {id:'snow',k:'bg',n:'눈 내리는 밤',ev:1,season:'winter'},{id:'sunrise',k:'bg',n:'새해 해돋이',ev:1,season:'newyear'},{id:'rainbow',k:'bg',n:'봄 무지개',ev:1,season:'spring'}];
+const SEASONS=[
+  {id:'winter',n:'겨울 한정',from:'12-01',to:'12-31',goal:500,reward:'snow'},
+  {id:'newyear',n:'새해 한정',from:'01-01',to:'02-28',goal:500,reward:'sunrise'},
+  {id:'spring',n:'봄 한정',from:'03-15',to:'04-30',goal:500,reward:'rainbow'}];
+function curSeason(){const md=today().slice(5);return SEASONS.find(x=>md>=x.from&&md<=x.to)||null}
+function seasonMin(se){const y=today().slice(0,4),a=y+'-'+se.from,b=y+'-'+se.to;return Object.entries(S.log).filter(([d])=>d>=a&&d<=b).reduce((t,[,l])=>t+(l.min||0),0)}
+function seasonLeft(se){const[y]=today().split('-').map(Number),[m,d]=se.to.split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(new Date().toDateString()))/864e5)+1}
+function checkEvent(){
+  const se=curSeason();if(!se||S.owned.includes(se.reward))return;
+  if(seasonMin(se)>=se.goal){const it=ITEMS.find(i=>i.id===se.reward);S.owned.push(it.id);save();toast(`이벤트 달성! '${it.n}' 배경을 받았어요`);renderShop()}
+}
+function renderSeason(){
+  const se=curSeason(),el=$('season');
+  if(!se){el.hidden=true;return}
+  const it=ITEMS.find(i=>i.id===se.reward),cur=Math.min(se.goal,seasonMin(se)),done=S.owned.includes(it.id),[m,d]=se.to.split('-').map(Number);
+  el.hidden=false;
+  el.innerHTML=`<b>${se.n} 시즌</b><small>${m}월 ${d}일까지 · ${seasonLeft(se)}일 남음 · 한정 아이템은 시즌이 끝나면 살 수 없어요</small>`+
+    `<small>${done?`이벤트 달성! '${it.n}' 배경을 받았어요`:`이벤트: 시즌 동안 총 ${se.goal}분 집중하면 '${it.n}' 배경 무료 · ${cur}/${se.goal}분`}</small><span class="pb"><i style="width:${done?100:cur/se.goal*100}%"></i></span>`;
+}
 let tab='hat';
 function renderShop(){
   const st=Math.max(1,stageOf(S.xp));
-  $('items').innerHTML=ITEMS.filter(i=>i.k===tab).map(i=>{
+  const se=curSeason();renderSeason();
+  $('items').innerHTML=ITEMS.filter(i=>i.k===tab&&(!i.season||S.owned.includes(i.id)||(se&&se.id===i.season))).sort((a,b)=>(b.season&&!S.owned.includes(b.id)?1:0)-(a.season&&!S.owned.includes(a.id)?1:0)).map(i=>{
     const own=S.owned.includes(i.id),on=S.equip[i.k]===i.id;
     const pv=i.k==='hat'?`<div class="pv">${petSvg(st,'happy',i.id)}</div>`:`<div class="pv bg-${i.id}">${petSvg(st,'happy',S.equip.hat)}</div>`;
-    const btn=i.prem?`<button disabled>곧 출시</button>`:on?`<button class="on" data-eq="${i.id}">착용 중</button>`:own?`<button class="own" data-eq="${i.id}">착용하기</button>`:`<button data-buy="${i.id}" ${S.coins<i.p?'disabled':''}>🪙 ${i.p}</button>`;
-    const tag=i.prem?'프리미엄 아이템':on?'누르면 벗어요':own?'가지고 있음':S.coins<i.p?`${i.p-S.coins}코인 더 필요`:'';
-    return `<div class="item${i.prem?' prem':''}">${pv}<b>${i.n}</b><span class="tag">${tag}</span>${btn}</div>`}).join('');
+    const btn=i.prem?`<button disabled>곧 출시</button>`:(i.ev&&!own)?`<button disabled>이벤트 보상</button>`:on?`<button class="on" data-eq="${i.id}">착용 중</button>`:own?`<button class="own" data-eq="${i.id}">착용하기</button>`:`<button data-buy="${i.id}" ${S.coins<i.p?'disabled':''}>🪙 ${i.p}</button>`;
+    const tag=(i.ev&&!own)?'시즌 이벤트로 받기':i.prem?'프리미엄 아이템':on?'누르면 벗어요':own?'가지고 있음':S.coins<i.p?`${i.p-S.coins}코인 더 필요`:'';
+    const lim=i.season&&!own&&se?`<span class="lim">${se.n} · D-${seasonLeft(se)}</span>`:'';
+    return `<div class="item${i.prem?' prem':''}">${pv}<b>${i.n}</b>${lim}<span class="tag">${tag}</span>${btn}</div>`}).join('');
 }
 $('shopTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;[...$('shopTabs').children].forEach(c=>c.setAttribute('aria-pressed',c===b));renderShop()};
 $('items').onclick=e=>{
@@ -500,7 +540,7 @@ function finish(){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
     const hr=new Date().getHours(),P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
     if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
-    stopRun('시작');const gain=xpFor(min),c=Math.max(1,Math.floor(min/5));toast(`집중 완료! 경험치 +${gain} · 코인 +${c}`);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();renderDex();setMode('break');
+    stopRun('시작');const gain=xpFor(min),c=Math.max(1,Math.floor(min/5));toast(`집중 완료! 경험치 +${gain} · 코인 +${c}`);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
   }else{stopRun('시작');toast('휴식 끝! 다시 집중해 볼까요?');setMode('focus')}
 }
 function reset(){left=total;stopRun('시작')}
@@ -642,7 +682,7 @@ S.ps=S.ps||{m:0,n:0,min:0,long:0,hab:0};S.dex=S.dex||[];S.badges=S.badges||{};
 S.cnt=S.cnt||{early:0,night:0,long:Object.values(S.log).filter(l=>(l.max||0)>=90).length};
 if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.lifeXp)}
 save();renderCoins();
-total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();renderDex();checkBadges(true);
+total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();renderDex();checkBadges(true);checkEvent();
 }
 </script>
 <script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
