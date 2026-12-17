@@ -158,6 +158,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .mis .ck{width:26px;height:26px;border-radius:50%;border:3px solid var(--mute);display:grid;place-items:center;font-weight:800;font-size:14px}
 .mis li.ok .ck{background:var(--acc);border-color:var(--acc);color:#1b2140}
 .mis li.ok .mt{color:var(--mute);text-decoration:line-through}
+.mis .mh{display:block;font-size:12px;color:var(--mute);text-decoration:none}
 .mis .rw{font-weight:800;color:var(--hl);font-size:14px}
 .mis .pb{grid-column:2/4;height:6px;background:var(--card);border-radius:9px;overflow:hidden}
 .mis .pb i{display:block;height:100%;background:var(--main)}
@@ -385,14 +386,14 @@ const KINDS={
   basic:{n:'몽글이',c:['#bdcbff','#a7b9ff','#8fa6ff'],g:['#b8c8ff','#c7b2ff','#9fe3d6'],hint:'첫 번째 몽글이를 졸업시키면'},
   sun:{n:'햇살 몽글이',c:['#ffeab0','#ffd98a','#ffc65c'],g:['#ffe38a','#ffb36b','#ff9fb8'],hint:'아침(5~12시)에 집중을 많이 하면'},
   moon:{n:'달빛 몽글이',c:['#d4cff7','#b5acf2','#9a8fec'],g:['#a99ff0','#7183e0','#d2c9ff'],hint:'밤(20시 이후)에 집중을 많이 하면'},
-  fire:{n:'불꽃 몽글이',c:['#ffcdb8','#ffac8c','#ff8a6a'],g:['#ffc07a','#ff7d7d','#ffd86b'],hint:'90분 이상 집중을 3번 넘게 하면'},
-  forest:{n:'숲 몽글이',c:['#cdf2d3','#a9e5b3','#82d897'],g:['#a8e8b0','#6fd09a','#e0f7a0'],hint:'습관을 20번 넘게 체크하면'},
+  fire:{n:'불꽃 몽글이',c:['#ffcdb8','#ffac8c','#ff8a6a'],g:['#ffc07a','#ff7d7d','#ffd86b'],hint:'50분 이상 긴 집중을 주로 하면'},
+  forest:{n:'숲 몽글이',c:['#cdf2d3','#a9e5b3','#82d897'],g:['#a8e8b0','#6fd09a','#e0f7a0'],hint:'집중보다 습관 체크를 더 열심히 하면'},
   cloud:{n:'구름 몽글이',c:['#f3f5fc','#e6eaf8','#d6dcf2'],g:['#ffffff','#e2e8ff','#ffe6f1'],hint:'특별한 쪽 없이 골고루 하면'}};
 const KORDER=['basic','sun','moon','fire','forest','cloud'];
 const curKind=()=>S.kind||'cloud';
 const PRE=['알','아기','새싹','꼬마','다 자란'];
 const petName=(st,k)=>st===0?'알':(k==='basic'&&st===4)?'별빛 몽글이':`${PRE[st]} ${KINDS[k].n}`;
-function decideKind(){const p=S.ps;if(p.long>=3)return 'fire';if(p.min&&p.m/p.min>=.4)return 'sun';if(p.min&&p.n/p.min>=.4)return 'moon';if(p.hab>=20)return 'forest';return 'cloud'}
+function decideKind(){const p=S.ps,lc=p.lc||0,lm=p.lm||0;if(lc>=2&&p.min&&lm/p.min>=.5)return 'fire';if(p.min&&p.m/p.min>=.4)return 'sun';if(p.min&&p.n/p.min>=.4)return 'moon';if(p.hab>=10&&p.hab*5>=p.min*.5)return 'forest';return 'cloud'}
 function emblem(k,cy,r){
   const y=cy-r-14,O='class="ol" stroke-width="3.5" stroke-linejoin="round"';
   if(k==='sun')return `<circle ${O} cx="100" cy="${y}" r="10" fill="#ffd23f"/>`+[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);return `<path d="M${100+c*15} ${y+s*15} L${100+c*21} ${y+s*21}" stroke="#ffb300" stroke-width="3.5" stroke-linecap="round"/>`}).join('');
@@ -538,12 +539,14 @@ const MISSIONS=[
   {id:'s2',t:'집중 2번 완료하기',k:'ses',g:2,xp:15},
   {id:'h2',t:'습관 2개 체크하기',k:'hab',g:2,xp:10},
   {id:'ha',t:'습관 모두 체크하기',k:'all',g:1,xp:20},
-  {id:'p3',t:'몽글이 3번 쓰다듬기',k:'pet',g:3,xp:5}];
+  {id:'p3',t:'몽글이 3번 쓰다듬기',h:'홈 화면에서 몽글이를 톡톡 눌러요',k:'pet',g:3,xp:5}];
 function todaysMissions(){
-  let s=+today().replace(/-/g,'')%233280;const pool=[...MISSIONS],out=[];
+  let s=+today().replace(/-/g,'')%233280;const pool=MISSIONS.filter(m=>S.habits.length||(m.k!=='hab'&&m.k!=='all')),out=[];
   while(out.length<3){s=(s*9301+49297)%233280;out.push(pool.splice(Math.floor(s/233280*pool.length),1)[0])}
   return out;
 }
+const goalOf=m=>m.k==='hab'?Math.min(m.g,Math.max(1,S.habits.length)):m.g;
+const mText=m=>m.k==='hab'?`습관 ${goalOf(m)}개 체크하기`:m.t;
 function prog(m){
   const d=today(),l=S.log[d]||{};
   if(m.k==='hab')return S.habits.filter(h=>h.done[d]).length;
@@ -552,18 +555,18 @@ function prog(m){
 }
 function checkMissions(){
   const d=today(),got=S.missions[d]=S.missions[d]||[];
-  todaysMissions().forEach(m=>{if(!got.includes(m.id)&&prog(m)>=m.g){got.push(m.id);save();toast(`미션 완료! ${m.t} +${m.xp} XP · 코인 +5`);addCoins(5);addXp(m.xp)}});
+  todaysMissions().forEach(m=>{if(!got.includes(m.id)&&prog(m)>=goalOf(m)){got.push(m.id);save();toast(`미션 완료! ${mText(m)} +${m.xp} XP · 코인 +5`);addCoins(5);addXp(m.xp)}});
   renderMissions();
 }
 function renderMissions(){
   if($('todo'))setTimeout(renderTodo,0);
   const got=S.missions[today()]||[];
-  $('missions').innerHTML=todaysMissions().map(m=>{const ok=got.includes(m.id),p=Math.min(1,prog(m)/m.g);
-    return `<li class="${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span class="mt">${m.t}</span><span class="rw">+${m.xp}</span><span class="pb"><i style="width:${ok?100:p*100}%"></i></span></li>`}).join('');
+  $('missions').innerHTML=todaysMissions().map(m=>{const ok=got.includes(m.id),p=Math.min(1,prog(m)/goalOf(m));
+    return `<li class="${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span class="mt">${mText(m)}${m.h&&!ok?`<small class="mh">${m.h}</small>`:''}</span><span class="rw">+${m.xp}</span><span class="pb"><i style="width:${ok?100:p*100}%"></i></span></li>`}).join('');
 }
 
 /* timer */
-let mode='focus',running=false,endAt=0,left=S.focusMin*60,total=left,tick=null,ac=null;
+let runHr=new Date().getHours(),mode='focus',running=false,endAt=0,left=S.focusMin*60,total=left,tick=null,ac=null;
 const BONUS=[[90,2,'×2 최고 보너스'],[50,1.5,'×1.5 보너스'],[25,1.2,'×1.2 보너스'],[10,1,'기본'],[0,.5,'×0.5 (10분 미만)']];
 const bonusOf=min=>BONUS.find(b=>min>=b[0]);
 const xpFor=min=>Math.round(min*bonusOf(min)[1]);
@@ -584,12 +587,12 @@ function draw(){
 function panel(open){$('setPanel').hidden=!open;$('timeBtn').setAttribute('aria-expanded',open)}
 function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 있어요');return}total=left=min*60;if(mode==='focus')S.focusMin=min;else S.breakMin=min;save();renderPresets();renderXpInfo();draw()}
 function setMode(m){if(running)return;mode=m;$('mFocus').setAttribute('aria-pressed',m==='focus');$('mBreak').setAttribute('aria-pressed',m==='break');setLen(m==='focus'?S.focusMin:(S.breakMin||5))}
-function beep(){try{if(!ac)return;[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+function beep(){try{if(!ac)return;if(ac.state==='suspended')ac.resume();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
 function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
 function start(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(running){left=(endAt-Date.now())/1000;stopRun('계속');return}
-  panel(false);if(left>=total-1)leaves=0;running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
+  panel(false);if(left>=total-1){leaves=0;runHr=new Date().getHours()}running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
   $('pet').classList.add('run');renderPet();$('say').textContent=mode==='focus'?'몽글이도 같이 집중하는 중…':'푹 쉬는 중… 쿨쿨';draw();
   tick=setInterval(()=>{left=(endAt-Date.now())/1000;if(left<=0)finish();else draw()},250);
 }
@@ -597,8 +600,8 @@ function finish(){
   left=0;beep();
   if(mode==='focus'){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
-    const hr=new Date().getHours(),P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
-    if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
+    const hr=runHr,P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
+    if(min>=50){P.lc=(P.lc||0)+1;P.lm=(P.lm||0)+min}if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
     stopRun('시작');const gain=leaves?Math.round(xpFor(min)*.7):xpFor(min),c=Math.max(1,Math.floor(min/5));toast(leaves?`집중 완료! 자리를 비워서 경험치는 +${gain} · 코인 +${c}`:`집중 완료! 경험치 +${gain} · 코인 +${c}`);leaves=0;addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
   }else{stopRun('시작');toast('휴식 끝! 다시 집중해 볼까요?');setMode('focus')}
 }
@@ -607,10 +610,9 @@ function reset(){left=total;stopRun('시작')}
 /* pet tap */
 $('petBtn').onclick=()=>{
   const b=$('petBtn');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
-  if(running)return;
-  if(!stageOf(S.xp)){$('say').textContent=pick(['데굴데굴…','안에서 꿈틀거려요!','곧 나올 것 같아요']);return}
   const l=dayLog();l.pet=(l.pet||0)+1;save();
-  $('say').textContent=pick(MOOD[moodOf()][2]);checkMissions();
+  if(!running)$('say').textContent=stageOf(S.xp)?pick(MOOD[moodOf()][2]):pick(['데굴데굴…','안에서 꿈틀거려요!','곧 나올 것 같아요']);
+  checkMissions();
 };
 
 /* habits */
@@ -661,7 +663,7 @@ function renderDex(){
   const got=new Set(S.dex.map(x=>x.k));
   $('dexCount').textContent=` ${got.size}/${KORDER.length}`;
   const st=stageOf(S.xp),P=S.ps;
-  $('dexNow').textContent=S.kind?`지금 키우는 몽글이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 아침 ${P.m}분 · 밤 ${P.n}분 · 90분 집중 ${P.long}번 · 습관 ${P.hab}번`;
+  $('dexNow').textContent=S.kind?`지금 키우는 몽글이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 집중 ${P.min}분(아침 ${P.m}분 · 밤 ${P.n}분 · 50분 이상 긴 집중 ${P.lc||0}번) · 습관 ${P.hab}번`;
   $('dex').innerHTML=KORDER.map(k=>{const n=S.dex.filter(x=>x.k===k).length;
     return n?`<div class="dx"><div class="pv">${petSvg(4,'happy',null,k)}</div><b>${KINDS[k].n}</b><span class="tag">${n}마리 졸업</span></div>`
             :`<div class="dx"><div class="pv sil2">${petSvg(4,'normal',null,k,true)}</div><b>???</b><span class="tag">${KINDS[k].hint}</span></div>`}).join('');
@@ -674,7 +676,7 @@ $('mYes').onclick=()=>{$('modal').hidden=true;onYes&&onYes()};
 $('gradBtn').onclick=()=>{
   const k=curKind();
   ask(`${petName(4,k)} 졸업!`,'도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.','졸업시키기',()=>{
-    S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,hab:0};S.maxSt=0;petKey='';
+    S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,lc:0,lm:0,hab:0};S.maxSt=0;petKey='';
     toast(`🎓 ${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`);addCoins(100);save();renderPet();renderDex();checkBadges();renderTodo();
     window.scrollTo({top:0,behavior:'smooth'});
   },petSvg(4,'happy',null,k));
@@ -718,7 +720,7 @@ window.addEventListener('hashchange',showTab);
 
 /* home summary */
 function renderTodo(){
-  const d=today(),got=(S.missions[d]||[]).length,hd=S.habits.filter(h=>h.done[d]).length,se=curSeason();
+  const d=today(),got=todaysMissions().filter(m=>(S.missions[d]||[]).includes(m.id)).length,hd=S.habits.filter(h=>h.done[d]).length,se=curSeason();
   const old=!S.lastBackup||S.lastBackup<dayShift(d,-7),worth=S.lifeXp>=100;
   let h=`<h2>오늘 할 일</h2><div class="rows">`+
     `<a href="#today">오늘의 미션<span>${got}/3</span></a>`+
@@ -747,8 +749,7 @@ $('bkDo').onclick=()=>{
   catch(e){toast('백업 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여넣었는지 확인해 주세요');return}
   const st=stageOf(data.xp),k=data.kind||'cloud';
   ask('이 백업으로 되돌릴까요?',`백업 속 몽글이: ${petName(st,k)} · 코인 ${data.coins||0}개. 지금 이 기기의 기록은 백업 내용으로 바뀌어요.`,'복원하기',()=>{
-    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
-    S=Object.assign(S,data);save();location.reload();
+    S=data;save();location.reload();
   },petSvg(st,'happy',null,k));
 };
 
@@ -780,6 +781,13 @@ document.addEventListener('visibilitychange',()=>{
   awayAt=0;
 });
 
+/* day change & keys */
+let lastDay=today();
+function dayCheck(){if(today()===lastDay)return;lastDay=today();calSel=today();petKey='';renderPet();renderHabits();renderStats();checkMissions();renderShop();renderTodo()}
+setInterval(dayCheck,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(!$('onb').hidden)closeOnb()});
+
 /* toast */
 let tt,tAt=0;
 function toast(m,act){
@@ -803,7 +811,7 @@ $('habits').onclick=e=>{
     save();renderHabits();
     if(on){const nb=$('habits').querySelector(`[data-c="${h.id}"]`);nb&&nb.classList.add('pop');
       const f=document.createElement('span');f.className='float';f.textContent='+5 XP';f.style.left=(rc.left+rc.width/2)+'px';f.style.top=(rc.top-22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}renderStats();petKey='';renderPet();checkMissions();checkBadges();renderDex()}
-  if(dl){const i=S.habits.findIndex(x=>x.id==dl.dataset.d),[h]=S.habits.splice(i,1);save();renderHabits();renderStats();renderMissions();
+  if(dl){const i=S.habits.findIndex(x=>x.id==dl.dataset.d),[h]=S.habits.splice(i,1);save();renderHabits();renderStats();checkMissions();
     toast(`'${h.name}' 삭제됨`,()=>{S.habits.splice(i,0,h);save();renderHabits();renderStats();renderMissions()})}
 };
 
@@ -812,7 +820,7 @@ S.owned=S.owned||[];S.equip=S.equip||{hat:'',bg:''};
 if(S.lifeXp===undefined)S.lifeXp=S.xp;
 if(!('kind' in S))S.kind='basic';
 if(S.onboarded===undefined)S.onboarded=S.lifeXp>0||Object.keys(S.log).length>0;
-S.ps=S.ps||{m:0,n:0,min:0,long:0,hab:0};S.dex=S.dex||[];S.badges=S.badges||{};
+S.ps=S.ps||{m:0,n:0,min:0,long:0,lc:0,lm:0,hab:0};S.dex=S.dex||[];S.badges=S.badges||{};
 S.cnt=S.cnt||{early:0,night:0,long:Object.values(S.log).filter(l=>(l.max||0)>=90).length};
 if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.lifeXp)}
 save();renderCoins();
