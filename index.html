@@ -62,10 +62,14 @@ a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
   <h1>몽글이 집중 타이머</h1>
-  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
+  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span>
+  <a class="pill gear" id="pSet" href="#records" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
 </div></header>
 
 <style>
+.welc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:18px;padding:10px 10px 10px 16px;margin-bottom:10px;font-weight:700}
+.welc span{flex:1 1 200px}
+.welc[hidden]{display:none}
 .hero{background:var(--hero);padding:6px 0 28px}
 .play{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 20px;align-items:center}
 .pet{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -115,6 +119,7 @@ a.pill{background:var(--acc);color:#1b2140}
 </style>
 <div class="pane" id="p-home">
 <section class="hero"><div class="wrap">
+  <div class="welc" id="welcome" hidden><span>처음 오셨나요? 몽글이 키우는 법을 알려드릴게요</span><button class="go" id="welGo">안내 보기</button><button class="ghost" id="welNo" aria-label="닫기">닫기</button></div>
   <div class="card play">
     <div class="pet" id="pet">
       <button class="petbtn" id="petBtn" aria-label="몽글이 쓰다듬기"></button>
@@ -287,6 +292,19 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     <h2>배지<small id="badgeCount"></small></h2>
     <div class="badges" id="badges"></div>
   </div>
+  <div class="card" id="settings">
+    <h2>설정</h2>
+    <div class="set"><b>집중이 끝나면</b>
+      <div class="seg" id="alertSeg" role="radiogroup" aria-label="집중 끝 알림">
+        <button class="chip" data-a="sound" role="radio">소리</button><button class="chip" data-a="vibe" role="radio">진동</button><button class="chip" data-a="both" role="radio">소리+진동</button><button class="chip" data-a="off" role="radio">끄기</button>
+      </div>
+      <button class="ghost" id="alertTest">미리 해보기</button>
+      <p class="note" id="vibeNote" hidden>이 기기에서는 진동을 지원하지 않아요. 소리를 함께 켜 두는 걸 추천해요.</p>
+    </div>
+    <label class="sw"><input type="checkbox" id="tapVibeIn"> 누를 때 진동 (몽글이 쓰다듬기 · 습관 체크)</label>
+    <label class="sw"><input type="checkbox" id="strictIn2"> 집중 지키기 모드</label>
+    <p class="note" style="margin-top:0">집중 지키기 모드를 켜면 집중하는 동안 화면이 꺼지지 않고, 중간에 앱을 벗어나면 경험치가 70%만 쌓여요.</p>
+  </div>
   <div class="card">
     <h2>백업</h2>
     <p class="note" id="bkInfo" style="margin:0 0 12px"></p>
@@ -337,6 +355,10 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .todo a span{color:var(--hl);white-space:nowrap}
 .todo a.warn{background:color-mix(in srgb,#e8505b 16%,var(--main2))}
 textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:2px solid var(--main2);background:transparent;color:var(--ink);padding:10px;font:14px/1.4 ui-monospace,monospace;resize:vertical;overflow-wrap:anywhere}
+.set{display:grid;gap:10px;justify-items:start;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+a.pill.gear{display:inline-flex;align-items:center;padding:5px 9px;background:var(--pill);color:var(--ink)}
+.gear svg{width:18px;height:18px}
 .sw{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:44px}
 .sw input{width:22px;height:22px;accent-color:var(--main)}
 .setp .swnote{margin:-6px 0 0}
@@ -378,7 +400,9 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 let S={xp:0,log:{},habits:[{id:1,name:'물 2L 마시기',done:{}},{id:2,name:'책 10쪽 읽기',done:{}},{id:3,name:'스트레칭 5분',done:{}}],focusMin:25,breakMin:5,missions:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 S.missions=S.missions||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{window.__persist&&window.__persist(j)}catch(e){}};
+const canVibe=()=>!!window.__haptic||('vibrate' in navigator);
+const haptic=(t,alert)=>{if(!alert&&S.tapVibe===false)return;try{if(window.__haptic)window.__haptic(t);else if(navigator.vibrate)navigator.vibrate(t==='success'?[220,120,220,120,320]:12)}catch(e){}};
 const dayLog=()=>{const d=today();return S.log[d]=S.log[d]||{min:0,ses:0,max:0,pet:0}};
 
 /* growth */
@@ -604,6 +628,7 @@ function draw(){
 function panel(open){$('setPanel').hidden=!open;$('timeBtn').setAttribute('aria-expanded',open)}
 function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 있어요');return}total=left=min*60;if(mode==='focus')S.focusMin=min;else S.breakMin=min;save();renderPresets();renderXpInfo();draw()}
 function setMode(m){if(running)return;mode=m;$('mFocus').setAttribute('aria-pressed',m==='focus');$('mBreak').setAttribute('aria-pressed',m==='break');setLen(m==='focus'?S.focusMin:(S.breakMin||5))}
+function alertDone(){const a=S.alert||'both';if(a==='sound'||a==='both')beep();if(a==='vibe'||a==='both')haptic('success',true)}
 function beep(){try{if(!ac)return;if(ac.state==='suspended')ac.resume();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
 function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
 function start(){
@@ -614,7 +639,7 @@ function start(){
   tick=setInterval(()=>{left=(endAt-Date.now())/1000;if(left<=0)finish();else draw()},250);
 }
 function finish(){
-  left=0;beep();
+  left=0;alertDone();
   if(mode==='focus'){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
     const hr=runHr,P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
@@ -626,7 +651,7 @@ function reset(){left=total;stopRun('시작')}
 
 /* pet tap */
 $('petBtn').onclick=()=>{
-  const b=$('petBtn');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
+  haptic('tap');const b=$('petBtn');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
   const l=dayLog();l.pet=(l.pet||0)+1;save();
   if(!running)$('say').textContent=stageOf(S.xp)?pick(MOOD[moodOf()][2]):pick(['데굴데굴…','안에서 꿈틀거려요!','곧 나올 것 같아요']);
   checkMissions();
@@ -778,16 +803,29 @@ const ONB=[
 let oi=0;
 function renderOnb(){const o=ONB[oi];$('oTitle').textContent=o[0];$('oText').textContent=o[1];$('oPet').innerHTML=o[2]();$('oDots').innerHTML=ONB.map((_,i)=>`<i class="${i===oi?'on':''}"></i>`).join('');$('oNext').textContent=oi<ONB.length-1?'다음':'시작하기';$('oSkip').hidden=oi===ONB.length-1}
 function openOnb(){oi=0;renderOnb();$('onb').hidden=false;$('oNext').focus()}
-function closeOnb(){$('onb').hidden=true;S.onboarded=true;save()}
+function closeOnb(){$('onb').hidden=true;S.onboarded=true;save();$('welcome').hidden=true}
+$('welGo').onclick=()=>openOnb();
+$('welNo').onclick=closeOnb;
 $('oNext').onclick=()=>{if(oi<ONB.length-1){oi++;renderOnb()}else closeOnb()};
 $('oSkip').onclick=closeOnb;
 $('helpAgain').onclick=openOnb;
 
 /* focus guard */
 let wl=null,awayAt=0,leaves=0;
-async function lockScreen(){try{if(S.strict&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
-function unlockScreen(){try{wl&&wl.release()}catch(e){}wl=null}
-$('strictIn').onchange=e=>{S.strict=e.target.checked;save();renderXpInfo();toast(S.strict?'집중 지키기 모드를 켰어요':'집중 지키기 모드를 껐어요')};
+async function lockScreen(){if(S.strict&&window.__awake){window.__awake(true);return}try{if(S.strict&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+function unlockScreen(){if(window.__awake)window.__awake(false);try{wl&&wl.release()}catch(e){}wl=null}
+function renderSettings(){
+  const a=S.alert||'both';[...$('alertSeg').children].forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===a);b.setAttribute('aria-checked',b.dataset.a===a)});
+  $('vibeNote').hidden=canVibe()||!(a==='vibe'||a==='both');
+  $('tapVibeIn').checked=S.tapVibe!==false;$('tapVibeIn').disabled=!canVibe();
+  $('strictIn').checked=$('strictIn2').checked=!!S.strict;
+}
+$('alertSeg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.alert=b.dataset.a;save();renderSettings()};
+$('alertTest').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if((S.alert||'both')==='off'){toast('알림을 꺼 두었어요');return}alertDone()};
+$('tapVibeIn').onchange=e=>{S.tapVibe=e.target.checked;save();if(S.tapVibe)haptic('tap')};
+$('strictIn2').onchange=e=>{$('strictIn').checked=e.target.checked;$('strictIn').onchange({target:e.target})};
+$('pSet').onclick=e=>{e.preventDefault();if(location.hash!=='#records')location.hash='records';setTimeout(()=>$('settings').scrollIntoView({behavior:'smooth',block:'start'}),60)};
+$('strictIn').onchange=e=>{S.strict=e.target.checked;save();renderXpInfo();renderSettings();toast(S.strict?'집중 지키기 모드를 켰어요':'집중 지키기 모드를 껐어요')};
 document.addEventListener('visibilitychange',()=>{
   if(!(running&&mode==='focus'&&S.strict))return;
   if(document.hidden){awayAt=Date.now();return}
@@ -825,7 +863,7 @@ $('addForm').onsubmit=e=>{e.preventDefault();const v=$('habitIn').value.trim();i
 $('habits').onclick=e=>{
   const c=e.target.closest('[data-c]'),dl=e.target.closest('[data-d]'),d=today();
   if(c){const h=S.habits.find(x=>x.id==c.dataset.c),rc=c.getBoundingClientRect(),on=!h.done[d];
-    if(on){h.done[d]=true;S.ps.hab++;addCoins(1);addXp(5)}else{delete h.done[d];S.ps.hab=Math.max(0,S.ps.hab-1);addCoins(-1);addXp(-5)}
+    if(on){haptic('tickMedium');h.done[d]=true;S.ps.hab++;addCoins(1);addXp(5)}else{delete h.done[d];S.ps.hab=Math.max(0,S.ps.hab-1);addCoins(-1);addXp(-5)}
     save();renderHabits();
     if(on){const nb=$('habits').querySelector(`[data-c="${h.id}"]`);nb&&nb.classList.add('pop');
       const f=document.createElement('span');f.className='float';f.textContent='+5 XP';f.style.left=(rc.left+rc.width/2)+'px';f.style.top=(rc.top-22)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}renderStats();petKey='';renderPet();checkMissions();checkBadges();renderDex()}
@@ -843,7 +881,7 @@ S.cnt=S.cnt||{early:0,night:0,long:Object.values(S.log).filter(l=>(l.max||0)>=90
 if(S.maxSt===undefined){S.maxSt=stageOf(S.xp);S.maxLv=levelOf(S.lifeXp)}
 save();renderCoins();
 total=left=S.focusMin*60;renderPresets();renderXpInfo();draw();renderPet();renderHabits();renderStats();checkMissions();renderDex();checkBadges(true);checkEvent();
-$('strictIn').checked=!!S.strict;renderXpInfo();renderBk();renderTodo();showTab();if(!S.onboarded)openOnb();
+$('strictIn').checked=!!S.strict;renderSettings();renderXpInfo();renderBk();renderTodo();showTab();$('welcome').hidden=!!S.onboarded;
 }
 </script>
 <script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
