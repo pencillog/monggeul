@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>몽글이 집중 타이머</title>
+<title>소복이 집중 타이머</title>
 <meta name="claude:search" content="집중 타이머와 습관 체크로 캐릭터를 키우는 웹앱입니다. 뽀모도로 방식으로 집중하면 경험치가 쌓여 알에서 시작한 캐릭터가 단계별로 자라고, 매일 바뀌는 미션과 잔디 달력, 연속 기록이 있습니다. 캐릭터를 누르면 반응하고 접속하지 않으면 시무룩해집니다. Forest 같은 집중 앱, 습관 트래커, 다마고치풍 키우기 앱과 비슷합니다.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#c3d0ff" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="몽글이">
+<meta name="apple-mobile-web-app-title" content="소복이">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -64,7 +64,7 @@ header h1{font-size:clamp(26px,5vw,36px)}
 a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
-  <h1>몽글이 집중 타이머</h1>
+  <h1>소복이 집중 타이머</h1>
   <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
 </div></header>
 
@@ -117,15 +117,18 @@ a.pill{background:var(--acc);color:#1b2140}
 .setp[hidden]{display:none}
 .setp .ghost{background:var(--card)}
 .setp p{margin:0;font-size:13px;color:var(--mute);text-align:center}
+.adbtn{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:2px solid var(--main2);border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+.adbtn[hidden]{display:none}
+.adbtn .adtag{font-size:11px;font-weight:800;background:var(--main2);color:var(--mute);border-radius:6px;padding:1px 6px}
 .go{background:var(--acc);color:#1b2140;font-size:18px;padding:0 34px}
 .ghost{background:var(--main2);color:var(--ink)}
 </style>
 <div class="pane" id="p-home">
 <section class="hero"><div class="wrap">
-  <div class="welc" id="welcome" hidden><span>처음 오셨나요? 몽글이 키우는 법을 알려드릴게요</span><button class="go" id="welGo">안내 보기</button><button class="ghost" id="welNo" aria-label="닫기">닫기</button></div>
+  <div class="welc" id="welcome" hidden><span>처음 오셨나요? 소복이 키우는 법을 알려드릴게요</span><button class="go" id="welGo">안내 보기</button><button class="ghost" id="welNo" aria-label="닫기">닫기</button></div>
   <div class="card play">
     <div class="pet" id="pet">
-      <button class="petbtn" id="petBtn" aria-label="몽글이 쓰다듬기"></button>
+      <button class="petbtn" id="petBtn" aria-label="소복이 쓰다듬기"></button>
       <div class="nameRow"><h2 class="stage" id="stage">알</h2><span class="mood" id="mood"></span></div>
       <div class="say" id="say"></div>
       <div class="xprow">
@@ -148,13 +151,14 @@ a.pill{background:var(--acc);color:#1b2140}
         <form class="custom" id="customForm"><input type="number" id="customH" min="0" max="3" step="1" inputmode="numeric" placeholder="0" aria-label="시간"><span>시간</span><input type="number" id="customIn" min="0" max="59" step="1" inputmode="numeric" placeholder="0" aria-label="분"><span>분</span><button class="ghost">설정</button></form>
         <p>보너스: 25분 ×1.2 · 50분 ×1.5 · 90분 ×2</p>
         <label class="sw"><input type="checkbox" id="strictIn"> 집중 지키기 모드</label>
-        <p class="swnote">켜면 집중하는 동안 화면이 꺼지지 않아요. 중간에 앱을 벗어나면 몽글이가 서운해하고, 그 집중은 경험치를 70%만 받아요.</p>
+        <p class="swnote">켜면 집중하는 동안 화면이 꺼지지 않아요. 중간에 앱을 벗어나면 소복이가 서운해하고, 그 집중은 경험치를 70%만 받아요.</p>
       </div>
       <div class="xpinfo" id="xpInfo"></div>
       <div class="ctrl">
         <button class="go" id="start">시작</button>
         <button class="ghost" id="reset">초기화</button>
       </div>
+      <button class="adbtn" id="adDouble" hidden></button>
     </div>
   </div>
 </div></section>
@@ -310,7 +314,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
       <p class="note" style="margin:0">무음 모드에서도 알림음이 나요. 조용한 곳에서는 '진동'을 골라 주세요. 진동이 오지 않으면 휴대폰 설정에서 진동이 켜져 있는지 확인해 주세요(아이폰: 손쉬운 사용 → 터치 → 진동).</p>
       <p class="note" id="vibeNote" hidden>이 기기에서는 진동을 지원하지 않아요. 소리를 함께 켜 두는 걸 추천해요.</p>
     </div>
-    <label class="sw"><input type="checkbox" id="tapVibeIn"> 누를 때 진동 (몽글이 쓰다듬기 · 습관 체크)</label>
+    <label class="sw"><input type="checkbox" id="tapVibeIn"> 누를 때 진동 (소복이 쓰다듬기 · 습관 체크)</label>
     <label class="sw"><input type="checkbox" id="strictIn2"> 집중 지키기 모드</label>
     <p class="note" style="margin-top:0">집중 지키기 모드를 켜면 집중하는 동안 화면이 꺼지지 않고, 중간에 앱을 벗어나면 경험치가 70%만 쌓여요.</p>
   </div>
@@ -320,7 +324,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     <div class="ctrl" style="justify-content:flex-start"><button class="go" id="bkCopy">백업 코드 복사</button><button class="ghost" id="bkShow">복원하기</button></div>
     <textarea id="bkOut" readonly hidden aria-label="백업 코드"></textarea>
     <div id="bkRestore" hidden><textarea id="bkIn" placeholder="저장해 둔 백업 코드를 붙여넣으세요" aria-label="백업 코드 붙여넣기"></textarea><button class="go" id="bkDo" style="margin-top:8px">이 코드로 복원</button></div>
-    <p class="note">기록은 이 기기의 브라우저에만 저장돼요. 백업 코드를 메모장이나 카톡 '나에게 보내기'에 저장해 두면, 폰을 바꾸거나 데이터가 지워져도 몽글이를 되살릴 수 있어요.</p>
+    <p class="note">기록은 이 기기의 브라우저에만 저장돼요. 백업 코드를 메모장이나 카톡 '나에게 보내기'에 저장해 두면, 폰을 바꾸거나 데이터가 지워져도 소복이를 되살릴 수 있어요.</p>
     <button class="ghost" id="helpAgain" style="margin-top:12px">처음 안내 다시 보기</button>
   </div>
 </div></section>
@@ -330,12 +334,13 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">0</span></div>
   <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
   <div class="season" id="season" hidden></div>
+  <button class="adbtn" id="adCoins" hidden style="margin-top:12px"></button>
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
   <div class="items" id="items"></div>
 </div></div></section>
 <section class="low" style="padding-top:0"><div class="wrap">
   <div class="card">
-    <h2>몽글이 도감<small id="dexCount"></small></h2>
+    <h2>소복이 도감<small id="dexCount"></small></h2>
     <p class="note" id="dexNow" style="margin:0"></p>
     <div class="dex" id="dex"></div>
   </div>
@@ -424,21 +429,21 @@ const haptic=(t,alert)=>{if(!alert&&S.tapVibe===false)return;try{if(window.__hap
 const dayLog=()=>{const d=today();return S.log[d]=S.log[d]||{min:0,ses:0,max:0,pet:0}};
 
 /* growth */
-const STAGES=[[0,'알','톡톡… 안에서 뭔가 움직여요'],[60,'아기 몽글이'],[400,'새싹 몽글이'],[1200,'꼬마 몽글이'],[2800,'별빛 몽글이']];
+const STAGES=[[0,'알','톡톡… 안에서 뭔가 움직여요'],[60,'아기 소복이'],[400,'새싹 소복이'],[1200,'꼬마 소복이'],[2800,'별빛 소복이']];
 const stageOf=xp=>{let i=0;STAGES.forEach((s,k)=>{if(xp>=s[0])i=k});return i};
 const levelOf=xp=>Math.floor(Math.sqrt(xp/10))+1;
 const lvXp=lv=>(lv-1)**2*10;
 const KINDS={
-  basic:{n:'몽글이',c:['#bdcbff','#a7b9ff','#8fa6ff'],g:['#b8c8ff','#c7b2ff','#9fe3d6'],hint:'첫 번째 몽글이를 졸업시키면'},
-  sun:{n:'햇살 몽글이',c:['#ffeab0','#ffd98a','#ffc65c'],g:['#ffe38a','#ffb36b','#ff9fb8'],hint:'아침(5~12시)에 집중을 많이 하면'},
-  moon:{n:'달빛 몽글이',c:['#d4cff7','#b5acf2','#9a8fec'],g:['#a99ff0','#7183e0','#d2c9ff'],hint:'밤(20시 이후)에 집중을 많이 하면'},
-  fire:{n:'불꽃 몽글이',c:['#ffcdb8','#ffac8c','#ff8a6a'],g:['#ffc07a','#ff7d7d','#ffd86b'],hint:'50분 이상 긴 집중을 주로 하면'},
-  forest:{n:'숲 몽글이',c:['#cdf2d3','#a9e5b3','#82d897'],g:['#a8e8b0','#6fd09a','#e0f7a0'],hint:'집중보다 습관 체크를 더 열심히 하면'},
-  cloud:{n:'구름 몽글이',c:['#f3f5fc','#e6eaf8','#d6dcf2'],g:['#ffffff','#e2e8ff','#ffe6f1'],hint:'특별한 쪽 없이 골고루 하면'}};
+  basic:{n:'소복이',c:['#bdcbff','#a7b9ff','#8fa6ff'],g:['#b8c8ff','#c7b2ff','#9fe3d6'],hint:'첫 번째 소복이를 졸업시키면'},
+  sun:{n:'햇살 소복이',c:['#ffeab0','#ffd98a','#ffc65c'],g:['#ffe38a','#ffb36b','#ff9fb8'],hint:'아침(5~12시)에 집중을 많이 하면'},
+  moon:{n:'달빛 소복이',c:['#d4cff7','#b5acf2','#9a8fec'],g:['#a99ff0','#7183e0','#d2c9ff'],hint:'밤(20시 이후)에 집중을 많이 하면'},
+  fire:{n:'불꽃 소복이',c:['#ffcdb8','#ffac8c','#ff8a6a'],g:['#ffc07a','#ff7d7d','#ffd86b'],hint:'50분 이상 긴 집중을 주로 하면'},
+  forest:{n:'숲 소복이',c:['#cdf2d3','#a9e5b3','#82d897'],g:['#a8e8b0','#6fd09a','#e0f7a0'],hint:'집중보다 습관 체크를 더 열심히 하면'},
+  cloud:{n:'구름 소복이',c:['#f3f5fc','#e6eaf8','#d6dcf2'],g:['#ffffff','#e2e8ff','#ffe6f1'],hint:'특별한 쪽 없이 골고루 하면'}};
 const KORDER=['basic','sun','moon','fire','forest','cloud'];
 const curKind=()=>S.kind||'cloud';
 const PRE=['알','아기','새싹','꼬마','다 자란'];
-const petName=(st,k)=>st===0?'알':(k==='basic'&&st===4)?'별빛 몽글이':`${PRE[st]} ${KINDS[k].n}`;
+const petName=(st,k)=>st===0?'알':(k==='basic'&&st===4)?'별빛 소복이':`${PRE[st]} ${KINDS[k].n}`;
 function decideKind(){const p=S.ps,lc=p.lc||0,lm=p.lm||0;if(lc>=2&&p.min&&lm/p.min>=.5)return 'fire';if(p.min&&p.m/p.min>=.4)return 'sun';if(p.min&&p.n/p.min>=.4)return 'moon';if(p.hab>=10&&p.hab*5>=p.min*.5)return 'forest';return 'cloud'}
 function emblem(k,cy,r){
   const y=cy-r-14,O='class="ol" stroke-width="3.5" stroke-linejoin="round"';
@@ -569,6 +574,7 @@ function renderSeason(){
 }
 let tab='hat';
 function renderShop(){
+  if($('adCoins'))setTimeout(renderAds,0);
   const st=Math.max(1,stageOf(S.xp));
   const se=curSeason();renderSeason();
   $('items').innerHTML=ITEMS.filter(i=>i.k===tab&&(!i.season||S.owned.includes(i.id)||(se&&se.id===i.season))).sort((a,b)=>(b.season&&!S.owned.includes(b.id)?1:0)-(a.season&&!S.owned.includes(a.id)?1:0)).map(i=>{
@@ -598,7 +604,7 @@ const MISSIONS=[
   {id:'s2',t:'집중 2번 완료하기',k:'ses',g:2,xp:15},
   {id:'h2',t:'습관 2개 체크하기',k:'hab',g:2,xp:10},
   {id:'ha',t:'습관 모두 체크하기',k:'all',g:1,xp:20},
-  {id:'p3',t:'몽글이 3번 쓰다듬기',h:'홈 화면에서 몽글이를 톡톡 눌러요',k:'pet',g:3,xp:5}];
+  {id:'p3',t:'소복이 3번 쓰다듬기',h:'홈 화면에서 소복이를 톡톡 눌러요',k:'pet',g:3,xp:5}];
 function todaysMissions(){
   let s=+today().replace(/-/g,'')%233280;const pool=MISSIONS.filter(m=>S.habits.length||(m.k!=='hab'&&m.k!=='all')),out=[];
   while(out.length<3){s=(s*9301+49297)%233280;out.push(pool.splice(Math.floor(s/233280*pool.length),1)[0])}
@@ -644,7 +650,7 @@ function draw(){
   $('arc').style.stroke=mode==='focus'?'var(--main)':'var(--pink)';
   $('time').classList.toggle('long',left>=3600);
   $('timeHint').textContent=running?`${clock(endAt)}에 끝나요`:left<total-1?'일시정지 중':'눌러서 시간 변경';
-  document.title=running?fmt(left)+' · 몽글이':'몽글이 집중 타이머';
+  document.title=running?fmt(left)+' · 소복이':'소복이 집중 타이머';
 }
 function panel(open){$('setPanel').hidden=!open;$('timeBtn').setAttribute('aria-expanded',open)}
 function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 있어요');return}total=left=min*60;if(mode==='focus')S.focusMin=min;else S.breakMin=min;save();renderPresets();renderXpInfo();draw()}
@@ -666,8 +672,8 @@ function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('star
 function start(){
   unlockSound();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(running){left=(endAt-Date.now())/1000;stopRun('계속');return}
-  panel(false);if(left>=total-1){leaves=0;runHr=new Date().getHours()}running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
-  $('pet').classList.add('run');renderPet();$('say').textContent=mode==='focus'?'몽글이도 같이 집중하는 중…':'푹 쉬는 중… 쿨쿨';draw();
+  panel(false);if(left>=total-1){leaves=0;runHr=new Date().getHours();adRw=null;renderAds()}running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
+  $('pet').classList.add('run');renderPet();$('say').textContent=mode==='focus'?'소복이도 같이 집중하는 중…':'푹 쉬는 중… 쿨쿨';draw();
   tick=setInterval(()=>{left=(endAt-Date.now())/1000;if(left<=0)finish();else draw()},250);
 }
 function finish(){
@@ -676,7 +682,7 @@ function finish(){
     const min=Math.round(total/60),l=dayLog();l.min+=min;l.ses++;l.max=Math.max(l.max||0,min);
     const hr=runHr,P=S.ps;P.min+=min;if(hr>=5&&hr<12)P.m+=min;if(hr>=20||hr<5)P.n+=min;
     if(min>=50){P.lc=(P.lc||0)+1;P.lm=(P.lm||0)+min}if(min>=90){P.long++;S.cnt.long++}if(hr>=4&&hr<7)S.cnt.early++;if(hr>=22||hr<4)S.cnt.night++;
-    stopRun('시작');const gain=leaves?Math.round(xpFor(min)*.7):xpFor(min),c=Math.max(1,Math.floor(min/5));toast(leaves?`집중 완료! 자리를 비워서 경험치는 +${gain} · 코인 +${c}`:`집중 완료! 경험치 +${gain} · 코인 +${c}`);leaves=0;addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
+    stopRun('시작');const gain=leaves?Math.round(xpFor(min)*.7):xpFor(min),c=Math.max(1,Math.floor(min/5));toast(leaves?`집중 완료! 자리를 비워서 경험치는 +${gain} · 코인 +${c}`:`집중 완료! 경험치 +${gain} · 코인 +${c}`);leaves=0;adRw={c,until:Date.now()+10*60000};setTimeout(renderAds,0);addCoins(c);addXp(gain);petKey='';renderPet();renderStats();checkMissions();checkBadges();checkEvent();renderDex();setMode('break');
   }else{stopRun('시작');toast('휴식 끝! 다시 집중해 볼까요?');setMode('focus')}
 }
 function reset(){left=total;stopRun('시작')}
@@ -737,7 +743,7 @@ function renderDex(){
   const got=new Set(S.dex.map(x=>x.k));
   $('dexCount').textContent=` ${got.size}/${KORDER.length}`;
   const st=stageOf(S.xp),P=S.ps;
-  $('dexNow').textContent=S.kind?`지금 키우는 몽글이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 집중 ${P.min}분(아침 ${P.m}분 · 밤 ${P.n}분 · 50분 이상 긴 집중 ${P.lc||0}번) · 습관 ${P.hab}번`;
+  $('dexNow').textContent=S.kind?`지금 키우는 소복이: ${petName(st,S.kind)}`:`새 알의 종류는 새싹 단계에서 정해져요 · 지금까지 집중 ${P.min}분(아침 ${P.m}분 · 밤 ${P.n}분 · 50분 이상 긴 집중 ${P.lc||0}번) · 습관 ${P.hab}번`;
   $('dex').innerHTML=KORDER.map(k=>{const n=S.dex.filter(x=>x.k===k).length;
     return n?`<div class="dx"><div class="pv">${petSvg(4,'happy',null,k)}</div><b>${KINDS[k].n}</b><span class="tag">${n}마리 졸업</span></div>`
             :`<div class="dx"><div class="pv sil2">${petSvg(4,'normal',null,k,true)}</div><b>???</b><span class="tag">${KINDS[k].hint}</span></div>`}).join('');
@@ -749,7 +755,7 @@ $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
 $('mYes').onclick=()=>{$('modal').hidden=true;onYes&&onYes()};
 $('gradBtn').onclick=()=>{
   const k=curKind();
-  ask(`${petName(4,k)} 졸업!`,'도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.','졸업시키기',()=>{
+  ask(`${petName(4,k)} 졸업!`,'도감으로 보내고 새 알을 받을까요? 졸업한 소복이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.','졸업시키기',()=>{
     S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,lc:0,lm:0,hab:0};S.maxSt=0;petKey='';
     toast(`${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`,null,'grad');addCoins(100);save();renderPet();renderDex();checkBadges();renderTodo();
     window.scrollTo({top:0,behavior:'smooth'});
@@ -768,7 +774,7 @@ const BADGES=[
   {id:'early',n:'새벽형 인간',d:'오전 4~7시 집중 5번',g:IC.sun,p:()=>S.cnt.early,t:5},
   {id:'owl',n:'올빼미',d:'밤 10시 이후 집중 5번',g:IC.moon,p:()=>S.cnt.night,t:5},
   {id:'hab',n:'습관 장인',d:'습관 체크 100번',g:'✓',p:habTotal,t:100},
-  {id:'grad',n:'첫 졸업',d:'몽글이 1마리 졸업',g:'졸',p:()=>S.dex.length,t:1},
+  {id:'grad',n:'첫 졸업',d:'소복이 1마리 졸업',g:'졸',p:()=>S.dex.length,t:1},
   {id:'dex',n:'도감 완성',d:'6종류 모두 졸업',g:IC.star,p:()=>new Set(S.dex.map(x=>x.k)).size,t:6}];
 function checkBadges(silent){
   let n=0;
@@ -799,7 +805,7 @@ function renderTodo(){
   let h=`<h2>오늘 할 일</h2><div class="rows">`+
     `<a href="#today">오늘의 미션<span>${got}/3</span></a>`+
     `<a href="#today">오늘의 습관<span>${hd}/${S.habits.length}</span></a>`;
-  if(stageOf(S.xp)===4)h+=`<a href="#home" id="todoGrad">몽글이가 다 자랐어요<span>졸업하기 ›</span></a>`;
+  if(stageOf(S.xp)===4)h+=`<a href="#home" id="todoGrad">소복이가 다 자랐어요<span>졸업하기 ›</span></a>`;
   if(se&&!S.owned.includes(se.reward))h+=`<a href="#closet">${se.n} 이벤트<span>${Math.min(se.goal,seasonMin(se))}/${se.goal}분</span></a>`;
   if(old&&worth)h+=`<a href="#prefs" class="warn">백업한 지 오래됐어요<span>백업하기 ›</span></a>`;
   $('todo').innerHTML=h+'</div>';
@@ -823,16 +829,16 @@ $('bkDo').onclick=()=>{
   try{const c=$('bkIn').value.trim();if(!c.startsWith('MG1.'))throw 0;data=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(typeof data.xp!=='number'||typeof data.log!=='object')throw 0}
   catch(e){toast('백업 코드가 올바르지 않아요. 처음부터 끝까지 다 붙여넣었는지 확인해 주세요');return}
   const st=stageOf(data.xp),k=data.kind||'cloud';
-  ask('이 백업으로 되돌릴까요?',`백업 속 몽글이: ${petName(st,k)} · 코인 ${data.coins||0}개. 지금 이 기기의 기록은 백업 내용으로 바뀌어요.`,'복원하기',()=>{
+  ask('이 백업으로 되돌릴까요?',`백업 속 소복이: ${petName(st,k)} · 코인 ${data.coins||0}개. 지금 이 기기의 기록은 백업 내용으로 바뀌어요.`,'복원하기',()=>{
     S=data;save();location.reload();
   },petSvg(st,'happy',null,k));
 };
 
 /* onboarding */
 const ONB=[
-  ['몽글이 알을 받았어요!','타이머로 집중하면 경험치가 쌓여 알이 깨어나고 무럭무럭 자라요. 오래 집중할수록 보너스가 커져요.',()=>petSvg(0,'happy')],
-  ['매일 습관과 미션','오늘 탭에서 습관을 체크하고 미션을 깨면 코인이 쌓여요. 매일 들르면 몽글이 기분도 좋아져요.',()=>petSvg(2,'happy',null,'basic')],
-  ['꾸미고, 모으고','코인으로 모자와 배경을 사고, 다 자란 몽글이를 졸업시켜 도감을 채워 보세요.',()=>petSvg(4,'happy','crown','basic')]];
+  ['소복이 알을 받았어요!','타이머로 집중하면 경험치가 쌓여 알이 깨어나고 무럭무럭 자라요. 오래 집중할수록 보너스가 커져요.',()=>petSvg(0,'happy')],
+  ['매일 습관과 미션','오늘 탭에서 습관을 체크하고 미션을 깨면 코인이 쌓여요. 매일 들르면 소복이 기분도 좋아져요.',()=>petSvg(2,'happy',null,'basic')],
+  ['꾸미고, 모으고','코인으로 모자와 배경을 사고, 다 자란 소복이를 졸업시켜 도감을 채워 보세요.',()=>petSvg(4,'happy','crown','basic')]];
 let oi=0;
 function renderOnb(){const o=ONB[oi];$('oTitle').textContent=o[0];$('oText').textContent=o[1];$('oPet').innerHTML=o[2]();$('oDots').innerHTML=ONB.map((_,i)=>`<i class="${i===oi?'on':''}"></i>`).join('');$('oNext').textContent=oi<ONB.length-1?'다음':'시작하기';$('oSkip').hidden=oi===ONB.length-1}
 function openOnb(){oi=0;renderOnb();$('onb').hidden=false;$('oNext').focus()}
@@ -867,7 +873,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){awayAt=Date.now();return}
   lockScreen();
   if(awayAt&&Date.now()-awayAt>3000){leaves++;sulkUntil=Date.now()+8000;petKey='';renderPet();
-    $('say').textContent='어디 다녀왔어요…? 몽글이가 서운해해요';toast('집중 중에 자리를 비웠어요. 이번 집중은 경험치가 70%만 쌓여요');
+    $('say').textContent='어디 다녀왔어요…? 소복이가 서운해해요';toast('집중 중에 자리를 비웠어요. 이번 집중은 경험치가 70%만 쌓여요');
     setTimeout(()=>{petKey='';renderPet();if(running)$('say').textContent='다시 같이 집중해요!'},8100)}
   awayAt=0;
 });
@@ -878,6 +884,28 @@ function dayCheck(){if(today()===lastDay)return;lastDay=today();calSel=today();p
 setInterval(dayCheck,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)$('modal').hidden=true;else if(!$('onb').hidden)closeOnb()});
+
+/* reward ads (토스 앱 안에서만) */
+let adRw=null;const AD_DAILY=3,AD_COINS=15;
+const adOk=()=>!!(window.__ad&&window.__ad.isReady());
+function adLeft(){const d=today();if(!S.adDay||S.adDay.d!==d)S.adDay={d,n:0};return AD_DAILY-S.adDay.n}
+function renderAds(){
+  const ok=adOk(),dbl=ok&&adRw&&Date.now()<adRw.until;
+  $('adDouble').hidden=!dbl;if(dbl)$('adDouble').innerHTML=`<span class="adtag">광고</span>소복이가 코인 +${adRw.c} 더 찾아올게요`;
+  const left=adLeft();$('adCoins').hidden=!(ok&&left>0);if(ok&&left>0)$('adCoins').innerHTML=`<span class="adtag">광고</span>소복이 용돈 받기 +${AD_COINS} · 오늘 ${left}번`;
+}
+window.__adChange=renderAds;
+async function watchAd(grant){
+  try{snd.pause()}catch(e){}
+  const r=await window.__ad.show();
+  if(r==='reward')grant();
+  else if(r==='dismissed')toast('앗, 소복이가 코인을 다 못 주웠어요. 끝까지 보면 받을 수 있어요');
+  else toast('지금은 광고를 불러올 수 없어요. 잠시 후 다시 시도해 주세요');
+  renderAds();
+}
+$('adDouble').onclick=()=>{if(!adRw)return;const c=adRw.c;adRw=null;renderAds();watchAd(()=>{addCoins(c);toast(`코인 +${c} 더 받았어요`)})};
+$('adCoins').onclick=()=>{if(adLeft()<=0)return;watchAd(()=>{S.adDay.n++;save();addCoins(AD_COINS);toast(`코인 +${AD_COINS}개를 받았어요`)})};
+setInterval(()=>{if(adRw&&Date.now()>=adRw.until){adRw=null;renderAds()}},30000);
 
 /* toast */
 let tt,tAt=0;
