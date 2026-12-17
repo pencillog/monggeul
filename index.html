@@ -305,6 +305,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
       <div class="seg" id="alertSeg" role="radiogroup" aria-label="집중 끝 알림">
         <button class="chip" data-a="sound" role="radio">소리</button><button class="chip" data-a="vibe" role="radio">진동</button><button class="chip" data-a="both" role="radio">소리+진동</button><button class="chip" data-a="off" role="radio">끄기</button>
       </div>
+      <label class="vol" for="volIn"><span>소리 크기</span><input type="range" id="volIn" min="0" max="100" step="5" aria-label="소리 크기"><b id="volOut">60%</b></label>
       <button class="ghost" id="alertTest">미리 해보기</button>
       <p class="note" id="vibeNote" hidden>이 기기에서는 진동을 지원하지 않아요. 소리를 함께 켜 두는 걸 추천해요.</p>
     </div>
@@ -364,6 +365,10 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .todo a.warn{background:color-mix(in srgb,#e8505b 16%,var(--main2))}
 textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:2px solid var(--main2);background:transparent;color:var(--ink);padding:10px;font:14px/1.4 ui-monospace,monospace;resize:vertical;overflow-wrap:anywhere}
 .set{display:grid;gap:10px;justify-items:start;margin-bottom:8px}
+.vol{display:flex;align-items:center;gap:10px;width:100%;max-width:360px;font-weight:700;font-size:15px}
+.vol span{white-space:nowrap}
+.vol input{flex:1;accent-color:var(--main);height:44px}
+.vol b{min-width:3em;text-align:right;color:var(--hl)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 a.pill.gear{display:inline-flex;align-items:center;padding:5px 9px;background:var(--pill);color:var(--ink)}
 .gear svg{width:18px;height:18px}
@@ -640,7 +645,8 @@ function panel(open){$('setPanel').hidden=!open;$('timeBtn').setAttribute('aria-
 function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 있어요');return}total=left=min*60;if(mode==='focus')S.focusMin=min;else S.breakMin=min;save();renderPresets();renderXpInfo();draw()}
 function setMode(m){if(running)return;mode=m;$('mFocus').setAttribute('aria-pressed',m==='focus');$('mBreak').setAttribute('aria-pressed',m==='break');setLen(m==='focus'?S.focusMin:(S.breakMin||5))}
 function alertDone(){const a=S.alert||'both';if(a==='sound'||a==='both')beep();if(a==='vibe'||a==='both')haptic('success',true)}
-function beep(){try{if(!ac)return;if(ac.state==='suspended')ac.resume();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+const vol=()=>(S.vol===undefined?60:S.vol)/100;
+function beep(){try{if(!ac||vol()===0)return;if(ac.state==='suspended')ac.resume();[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(Math.max(.0011,.45*vol()),ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
 function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
 function start(){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -831,8 +837,11 @@ function renderSettings(){
   $('vibeNote').hidden=canVibe()||!(a==='vibe'||a==='both');
   $('tapVibeIn').checked=S.tapVibe!==false;$('tapVibeIn').disabled=!canVibe();
   $('strictIn').checked=$('strictIn2').checked=!!S.strict;
+  const v=S.vol===undefined?60:S.vol;$('volIn').value=v;$('volOut').textContent=v+'%';$('volIn').disabled=a==='vibe'||a==='off';
 }
 $('alertSeg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.alert=b.dataset.a;save();renderSettings()};
+$('volIn').oninput=e=>{S.vol=+e.target.value;$('volOut').textContent=S.vol+'%'};
+$('volIn').onchange=()=>{save();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}beep()};
 $('alertTest').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if((S.alert||'both')==='off'){toast('알림을 꺼 두었어요');return}alertDone()};
 $('tapVibeIn').onchange=e=>{S.tapVibe=e.target.checked;save();if(S.tapVibe)haptic('tap')};
 $('strictIn2').onchange=e=>{$('strictIn').checked=e.target.checked;$('strictIn').onchange({target:e.target})};
