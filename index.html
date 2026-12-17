@@ -27,6 +27,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border-radius:24px;padding:20px}
 .ol{stroke:var(--line)}
+.ht{width:15px;height:15px;vertical-align:-2px;margin-right:1px}
+#tIc{display:flex;flex:none}#tIc:empty{display:none}#tIc svg{width:24px;height:24px}
+.bd i svg{width:26px;height:26px}
+.coin{width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:.25em;flex:none}
 [class*=bg-] .ol{stroke:#1b2140}
 .tw{animation:tw 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes tw{50%{opacity:.25;transform:scale(.6)}}
@@ -58,7 +62,7 @@ a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
   <h1>몽글이 집중 타이머</h1>
-  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">🪙 0</a></div>
+  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
 </div></header>
 
 <style>
@@ -203,7 +207,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:12px}
 .bd{background:var(--main2);border-radius:16px;padding:10px 6px;text-align:center;display:grid;gap:4px;justify-items:center;align-content:start}
 .bd i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:Jua,sans-serif;font-size:18px;background:var(--card);color:var(--mute)}
-.bd.got i{background:var(--acc);color:#1b2140}
+.bd.got i{background:#fff6d6;box-shadow:inset 0 0 0 3px var(--acc);color:#1b2140}
 .bd b{font-size:13px}
 .bd span{font-size:12px;color:var(--mute);line-height:1.3}
 .bd .pb{width:100%;height:5px;background:var(--card);border-radius:9px;overflow:hidden}
@@ -303,7 +307,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   </div>
 </div></section>
 <section class="shop" id="shop"><div class="wrap"><div class="card">
-  <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">🪙 0</span></div>
+  <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">0</span></div>
   <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
   <div class="season" id="season" hidden></div>
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
@@ -359,7 +363,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:2p
   <div class="dots" id="oDots"></div>
   <div class="ctrl"><button class="ghost" id="oSkip">건너뛰기</button><button class="go" id="oNext">다음</button></div>
 </div></div>
-<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>되돌리기</button></div>
+<div class="toast" id="toast" role="status"><span id="tIc"></span><span id="tMsg"></span><button id="tBtn" hidden>되돌리기</button></div>
 
 <script>
 {
@@ -469,18 +473,26 @@ function renderPet(){
   const k=curKind(),m=moodOf(),face=Date.now()<sulkUntil?'sad':running?'focus':m,E=S.equip,key=[st,face,E.hat,E.bg,k].join();
   if(key!==petKey){$('petBtn').innerHTML=petSvg(st,face,E.hat);$('petBtn').className='petbtn'+(E.bg?' bg-'+E.bg:'');petKey=key}
   $('stage').textContent=petName(st,k);
-  $('mood').innerHTML=st?`기분 <b>${'♥'.repeat(MOOD[m][1])}${'♡'.repeat(3-MOOD[m][1])}</b> ${MOOD[m][0]}`:'';
+  $('mood').innerHTML=st?`기분 <b>${[0,1,2].map(i=>IC.heart(i<MOOD[m][1])).join('')}</b> ${MOOD[m][0]}`:'';
   if(!running)$('say').textContent=st?MOOD[m][2][0]:STAGES[0][2];
   const lv=levelOf(S.lifeXp);
   $('pLv').textContent=`Lv.${lv}`;$('pLv').title=`다음 레벨까지 ${lvXp(lv+1)-S.lifeXp} XP`;
   const next=STAGES[st+1];
   if(next){const a=STAGES[st][0];$('xpFill').style.width=((S.xp-a)/(next[0]-a)*100)+'%';$('xpTxt').textContent=`다음 모습까지 ${next[0]-S.xp} XP`;$('sil').innerHTML=petSvg(st+1,'normal');$('sil').hidden=false;$('gradBtn').hidden=true}
   else{$('xpFill').style.width='100%';$('xpTxt').textContent='다 자랐어요! 졸업하면 새 알을 받아요';$('sil').hidden=true;$('gradBtn').hidden=false}
-  if(st>S.maxSt){S.maxSt=st;S.maxLv=Math.max(S.maxLv,lv);toast(`🎉 ${petName(st,k)}(으)로 성장했어요! 코인 +50`);addCoins(50)}
+  if(st>S.maxSt){S.maxSt=st;S.maxLv=Math.max(S.maxLv,lv);toast(`${petName(st,k)}(으)로 성장했어요! 코인 +50`,null,'party');addCoins(50)}
   else if(lv>S.maxLv){S.maxLv=lv;toast(`레벨 업! Lv.${lv} · 코인 +20`);addCoins(20)}
 }
 function addCoins(n){S.coins=Math.max(0,S.coins+n);save();renderCoins();if($('todo').innerHTML)renderTodo()}
-function renderCoins(){$('pCoin').textContent='🪙 '+S.coins;$('shopCoins').textContent='🪙 '+S.coins;renderShop()}
+const IC={
+  party:'<svg viewBox="0 0 24 24"><path d="M3 21l5-13 8 8z" fill="#ffc83d" stroke="#c98a00" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="4.5" r="1.7" fill="#ff8fb1"/><circle cx="20.5" cy="10" r="1.5" fill="#7fb8ff"/><path d="M12 2.5v3M18.5 14h3M14 8.5l3.5-3.5" stroke="#8fe0a6" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  grad:'<svg viewBox="0 0 24 24"><path d="M1.5 9L12 4l10.5 5L12 14z" fill="#4f6ef7"/><path d="M6 11.2V16c3 2.6 9 2.6 12 0v-4.8L12 14z" fill="#8fa6ff"/><path d="M21 9.6v6" stroke="#ffc83d" stroke-width="1.8" stroke-linecap="round"/><circle cx="21" cy="16.2" r="1.6" fill="#ffc83d"/></svg>',
+  sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffc83d"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 15.5A8 8 0 0 1 15 3z" fill="#ffe27a" stroke="#c9a400" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc83d" stroke="#c98a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  heart:on=>`<svg class="ht" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.4-9.4A5.1 5.1 0 0 1 12 6.4a5.1 5.1 0 0 1 9.4 4.7c-1.9 4.8-9.4 9.4-9.4 9.4z" fill="${on?'#ff8fb1':'none'}" stroke="#ff8fb1" stroke-width="2" stroke-linejoin="round"/></svg>`};
+const COIN='<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#ffc83d" stroke="#c98a00" stroke-width="1.8"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#c98a00" stroke-width="1.4"/><path d="M6.6 7.4a4.4 4.4 0 0 1 3-2" stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>';
+function renderCoins(){$('pCoin').innerHTML=COIN+S.coins;$('shopCoins').innerHTML=COIN+S.coins;renderShop()}
 
 /* shop */
 const ITEMS=[
@@ -515,7 +527,7 @@ function renderShop(){
   $('items').innerHTML=ITEMS.filter(i=>i.k===tab&&(!i.season||S.owned.includes(i.id)||(se&&se.id===i.season))).sort((a,b)=>(b.season&&!S.owned.includes(b.id)?1:0)-(a.season&&!S.owned.includes(a.id)?1:0)).map(i=>{
     const own=S.owned.includes(i.id),on=S.equip[i.k]===i.id;
     const pv=i.k==='hat'?`<div class="pv">${petSvg(st,'happy',i.id)}</div>`:`<div class="pv bg-${i.id}">${petSvg(st,'happy',S.equip.hat)}</div>`;
-    const btn=i.prem?`<button disabled>곧 출시</button>`:(i.ev&&!own)?`<button disabled>이벤트 보상</button>`:on?`<button class="on" data-eq="${i.id}">착용 중</button>`:own?`<button class="own" data-eq="${i.id}">착용하기</button>`:`<button data-buy="${i.id}" ${S.coins<i.p?'disabled':''}>🪙 ${i.p}</button>`;
+    const btn=i.prem?`<button disabled>곧 출시</button>`:(i.ev&&!own)?`<button disabled>이벤트 보상</button>`:on?`<button class="on" data-eq="${i.id}">착용 중</button>`:own?`<button class="own" data-eq="${i.id}">착용하기</button>`:`<button data-buy="${i.id}" ${S.coins<i.p?'disabled':''}>${COIN}${i.p}</button>`;
     const tag=(i.ev&&!own)?'시즌 이벤트로 받기':i.prem?'프리미엄 아이템':on?'누르면 벗어요':own?'가지고 있음':S.coins<i.p?`${i.p-S.coins}코인 더 필요`:'';
     const lim=i.season&&!own&&se?`<span class="lim">${se.n} · D-${seasonLeft(se)}</span>`:'';
     return `<div class="item${i.prem?' prem':''}">${pv}<b>${i.n}</b>${lim}<span class="tag">${tag}</span>${btn}</div>`}).join('');
@@ -677,7 +689,7 @@ $('gradBtn').onclick=()=>{
   const k=curKind();
   ask(`${petName(4,k)} 졸업!`,'도감으로 보내고 새 알을 받을까요? 졸업한 몽글이는 도감에서 언제든 볼 수 있고, 레벨·코인·아이템은 그대로예요.','졸업시키기',()=>{
     S.dex.push({k,d:today(),xp:S.xp});S.xp=0;S.kind=null;S.ps={m:0,n:0,min:0,long:0,lc:0,lm:0,hab:0};S.maxSt=0;petKey='';
-    toast(`🎓 ${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`);addCoins(100);save();renderPet();renderDex();checkBadges();renderTodo();
+    toast(`${KINDS[k].n} 졸업! 새 알이 왔어요 · 코인 +100`,null,'grad');addCoins(100);save();renderPet();renderDex();checkBadges();renderTodo();
     window.scrollTo({top:0,behavior:'smooth'});
   },petSvg(4,'happy',null,k));
 };
@@ -691,11 +703,11 @@ const BADGES=[
   {id:'s7',n:'일주일 연속',d:'7일 연속 기록',g:'7',p:streakN,t:7},
   {id:'s30',n:'한 달 연속',d:'30일 연속 기록',g:'30',p:streakN,t:30},
   {id:'long',n:'몰입의 달인',d:'90분 이상 집중 1번',g:'90',p:()=>S.cnt.long,t:1},
-  {id:'early',n:'새벽형 인간',d:'오전 4~7시 집중 5번',g:'☀',p:()=>S.cnt.early,t:5},
-  {id:'owl',n:'올빼미',d:'밤 10시 이후 집중 5번',g:'☾',p:()=>S.cnt.night,t:5},
+  {id:'early',n:'새벽형 인간',d:'오전 4~7시 집중 5번',g:IC.sun,p:()=>S.cnt.early,t:5},
+  {id:'owl',n:'올빼미',d:'밤 10시 이후 집중 5번',g:IC.moon,p:()=>S.cnt.night,t:5},
   {id:'hab',n:'습관 장인',d:'습관 체크 100번',g:'✓',p:habTotal,t:100},
   {id:'grad',n:'첫 졸업',d:'몽글이 1마리 졸업',g:'졸',p:()=>S.dex.length,t:1},
-  {id:'dex',n:'도감 완성',d:'6종류 모두 졸업',g:'★',p:()=>new Set(S.dex.map(x=>x.k)).size,t:6}];
+  {id:'dex',n:'도감 완성',d:'6종류 모두 졸업',g:IC.star,p:()=>new Set(S.dex.map(x=>x.k)).size,t:6}];
 function checkBadges(silent){
   let n=0;
   BADGES.forEach(b=>{if(!S.badges[b.id]&&b.p()>=b.t){S.badges[b.id]=today();n++;if(!silent)toast(`배지 획득! ${b.n} · 코인 +10`);addCoins(10)}});
@@ -790,9 +802,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal'
 
 /* toast */
 let tt,tAt=0;
-function toast(m,act){
-  const t=$('toast'),b=$('tBtn');
-  $('tMsg').textContent=!act&&Date.now()-tAt<400&&t.classList.contains('on')?$('tMsg').textContent+' · '+m:m;tAt=Date.now();
+function toast(m,act,ic){
+  const t=$('toast'),b=$('tBtn'),merge=!act&&Date.now()-tAt<400&&t.classList.contains('on');
+  $('tMsg').textContent=merge?$('tMsg').textContent+' · '+m:m;tAt=Date.now();
+  if(ic)$('tIc').innerHTML=IC[ic];else if(!merge)$('tIc').innerHTML='';
   b.hidden=!act;b.onclick=act?()=>{act();t.classList.remove('on')}:null;
   t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),act?5000:2800);
 }
