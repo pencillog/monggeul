@@ -323,20 +323,20 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 </div></section>
 </div>
 <div class="pane" id="p-closet" hidden>
-<section class="low"><div class="wrap">
-  <div class="card">
-    <h2>몽글이 도감<small id="dexCount"></small></h2>
-    <p class="note" id="dexNow" style="margin:0"></p>
-    <div class="dex" id="dex"></div>
-  </div>
-</div></section>
-<section class="shop" id="shop"><div class="wrap"><div class="card">
+<section class="shop" id="shop" style="padding-top:24px"><div class="wrap"><div class="card">
   <div class="shophead"><h2>꾸미기 상점</h2><span class="coins" id="shopCoins">0</span></div>
   <p class="note">코인 얻는 법: 집중 5분마다 1 · 습관 체크 1 · 미션 완료 5 · 배지 10 · 레벨 업 20 · 다음 모습으로 성장 50 · 졸업 100</p>
   <div class="season" id="season" hidden></div>
   <div class="modes" id="shopTabs"><button class="chip" data-tab="hat" aria-pressed="true">모자</button><button class="chip" data-tab="bg" aria-pressed="false">배경</button></div>
   <div class="items" id="items"></div>
 </div></div></section>
+<section class="low" style="padding-top:0"><div class="wrap">
+  <div class="card">
+    <h2>몽글이 도감<small id="dexCount"></small></h2>
+    <p class="note" id="dexNow" style="margin:0"></p>
+    <div class="dex" id="dex"></div>
+  </div>
+</div></section>
 </div>
 <nav class="tabs" id="tabs" aria-label="화면 이동">
   <a href="#home" data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
