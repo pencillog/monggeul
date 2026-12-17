@@ -24,6 +24,9 @@ h1,h2,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 18px;font-weight:700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button,a,label,input{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+.petbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .card{background:var(--card);border-radius:24px;padding:20px}
 .ol{stroke:var(--line)}
@@ -62,8 +65,7 @@ a.pill{background:var(--acc);color:#1b2140}
 </style>
 <header><div class="wrap">
   <h1>몽글이 집중 타이머</h1>
-  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span>
-  <a class="pill gear" id="pSet" href="#records" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
+  <div class="pills"><span class="pill" id="pLv">Lv.1</span><span class="pill" id="pStreak">0일 연속</span><a class="pill" id="pCoin" href="#closet" aria-label="코인, 상점으로 이동">0</a></div>
 </div></header>
 
 <style>
@@ -292,6 +294,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
     <h2>배지<small id="badgeCount"></small></h2>
     <div class="badges" id="badges"></div>
   </div>
+</div></section>
+</div>
+<div class="pane" id="p-prefs" hidden>
+<section class="low"><div class="wrap lowgrid">
   <div class="card" id="settings">
     <h2>설정</h2>
     <div class="set"><b>집중이 끝나면</b>
@@ -337,12 +343,13 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></svg>오늘<i class="dot" id="dotToday" hidden></i></a>
   <a href="#records" data-t="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>기록</a>
   <a href="#closet" data-t="closet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>꾸미기<i class="dot" id="dotCloset" hidden></i></a>
+  <a href="#prefs" data-t="prefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정<i class="dot" id="dotPrefs" hidden></i></a>
 </nav>
 
 <style>
 .pane[hidden]{display:none}
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--main2);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(8px,calc(50% - 300px)) calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--main2);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px max(6px,calc(50% - 320px)) calc(6px + env(safe-area-inset-bottom))}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700}
 .tabs a[aria-current=page]{color:var(--hl);background:var(--main2)}
 .tabs a:focus-visible{outline:3px solid var(--acc)}
@@ -751,7 +758,7 @@ function renderBadges(){
 }
 
 /* tabs */
-const TABS=['home','today','records','closet'];
+const TABS=['home','today','records','closet','prefs'];
 function showTab(){
   let t=location.hash.slice(1);if(!TABS.includes(t))t='home';
   TABS.forEach(x=>{$('p-'+x).hidden=x!==t});
@@ -769,9 +776,10 @@ function renderTodo(){
     `<a href="#today">오늘의 습관<span>${hd}/${S.habits.length}</span></a>`;
   if(stageOf(S.xp)===4)h+=`<a href="#home" id="todoGrad">몽글이가 다 자랐어요<span>졸업하기 ›</span></a>`;
   if(se&&!S.owned.includes(se.reward))h+=`<a href="#closet">${se.n} 이벤트<span>${Math.min(se.goal,seasonMin(se))}/${se.goal}분</span></a>`;
-  if(old&&worth)h+=`<a href="#records" class="warn">백업한 지 오래됐어요<span>백업하기 ›</span></a>`;
+  if(old&&worth)h+=`<a href="#prefs" class="warn">백업한 지 오래됐어요<span>백업하기 ›</span></a>`;
   $('todo').innerHTML=h+'</div>';
   $('dotToday').hidden=got>=3&&hd>=S.habits.length;
+  $('dotPrefs').hidden=!(old&&worth);
   const se2=curSeason();$('dotCloset').hidden=!ITEMS.some(i=>!i.prem&&!i.ev&&i.p<=S.coins&&!S.owned.includes(i.id)&&(!i.season||(se2&&se2.id===i.season)));
 }
 $('todo').onclick=e=>{if(e.target.closest('#todoGrad')){e.preventDefault();$('gradBtn').click()}};
@@ -824,7 +832,6 @@ $('alertSeg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.al
 $('alertTest').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if((S.alert||'both')==='off'){toast('알림을 꺼 두었어요');return}alertDone()};
 $('tapVibeIn').onchange=e=>{S.tapVibe=e.target.checked;save();if(S.tapVibe)haptic('tap')};
 $('strictIn2').onchange=e=>{$('strictIn').checked=e.target.checked;$('strictIn').onchange({target:e.target})};
-$('pSet').onclick=e=>{e.preventDefault();if(location.hash!=='#records')location.hash='records';setTimeout(()=>$('settings').scrollIntoView({behavior:'smooth',block:'start'}),60)};
 $('strictIn').onchange=e=>{S.strict=e.target.checked;save();renderXpInfo();renderSettings();toast(S.strict?'집중 지키기 모드를 켰어요':'집중 지키기 모드를 껐어요')};
 document.addEventListener('visibilitychange',()=>{
   if(!(running&&mode==='focus'&&S.strict))return;
