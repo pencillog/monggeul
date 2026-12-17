@@ -307,6 +307,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
       </div>
       <label class="vol" for="volIn"><span>소리 크기</span><input type="range" id="volIn" min="0" max="100" step="5" aria-label="소리 크기"><b id="volOut">60%</b></label>
       <button class="ghost" id="alertTest">미리 해보기</button>
+      <p class="note" style="margin:0">무음 모드에서도 알림음이 나요. 조용한 곳에서는 '진동'을 골라 주세요. 진동이 오지 않으면 휴대폰 설정에서 진동이 켜져 있는지 확인해 주세요(아이폰: 손쉬운 사용 → 터치 → 진동).</p>
       <p class="note" id="vibeNote" hidden>이 기기에서는 진동을 지원하지 않아요. 소리를 함께 켜 두는 걸 추천해요.</p>
     </div>
     <label class="sw"><input type="checkbox" id="tapVibeIn"> 누를 때 진동 (몽글이 쓰다듬기 · 습관 체크)</label>
@@ -369,6 +370,10 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:14px;border:2p
 .vol span{white-space:nowrap}
 .vol input{flex:1;accent-color:var(--main);height:44px}
 .vol b{min-width:3em;text-align:right;color:var(--hl)}
+.diag{width:100%;background:var(--main2);border-radius:14px;padding:10px 14px;margin-bottom:6px;font-size:14px}
+.diag summary{cursor:pointer;font-weight:700;min-height:28px}
+.diag p{margin:8px 0;color:var(--mute)}
+.diag .chip{background:var(--card)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 a.pill.gear{display:inline-flex;align-items:center;padding:5px 9px;background:var(--pill);color:var(--ink)}
 .gear svg{width:18px;height:18px}
@@ -646,10 +651,20 @@ function setLen(min){if(running){toast('타이머를 멈춘 뒤에 바꿀 수 �
 function setMode(m){if(running)return;mode=m;$('mFocus').setAttribute('aria-pressed',m==='focus');$('mBreak').setAttribute('aria-pressed',m==='break');setLen(m==='focus'?S.focusMin:(S.breakMin||5))}
 function alertDone(){const a=S.alert||'both';if(a==='sound'||a==='both')beep(true);if(a==='vibe'||a==='both')haptic('success',true)}
 const vol=()=>(S.vol===undefined?60:S.vol)/100;
-function beep(twice){try{if(!ac||vol()===0)return;if(ac.state==='suspended')ac.resume();(twice?[0,.25,.5,1.3,1.55,1.8]:[0,.25,.5]).forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(Math.max(.0011,.45*vol()),ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+/* 알림음: 영상·음악과 같은 오디오 재생 방식 (아이폰 무음 모드에서도 남) */
+const WAV={},snd=new Audio();snd.preload='auto';let sndOk=false;
+function wavUrl(twice,v){const k=(twice?'2':'1')+'_'+v;if(WAV[k])return WAV[k];
+  const sr=22050,offs=twice?[0,.25,.5,1.3,1.55,1.8]:[0,.25,.5],len=Math.ceil(sr*((twice?1.8:.5)+.25)),d=new Int16Array(len),amp=v*0.9*32767;
+  offs.forEach(o=>{const st=Math.floor(o*sr);for(let n=0;n<sr*.2&&st+n<len;n++){const t=n/sr,e=Math.min(1,n/40)*Math.exp(-t*18);d[st+n]=Math.max(-32767,Math.min(32767,d[st+n]+amp*e*Math.sin(2*Math.PI*880*t)))}});
+  const b=new ArrayBuffer(44+len*2),w=new DataView(b),str=(p,x)=>{for(let q=0;q<x.length;q++)w.setUint8(p+q,x.charCodeAt(q))};
+  str(0,'RIFF');w.setUint32(4,36+len*2,true);str(8,'WAVEfmt ');w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,1,true);w.setUint32(24,sr,true);w.setUint32(28,sr*2,true);w.setUint16(32,2,true);w.setUint16(34,16,true);str(36,'data');w.setUint32(40,len*2,true);
+  new Int16Array(b,44).set(d);return WAV[k]=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlockSound(){if(sndOk)return;sndOk=true;try{snd.dataset.k='silent';snd.src=wavUrl(false,0.0001);snd.volume=0;const p=snd.play();p&&p.then(()=>{if(snd.dataset.k==='silent'){snd.pause();snd.volume=1}}).catch(()=>{snd.volume=1;sndOk=false})}catch(e){sndOk=false}}
+function beepWA(twice){try{if(!ac||vol()===0)return;if(ac.state==='suspended')ac.resume();(twice?[0,.25,.5,1.3,1.55,1.8]:[0,.25,.5]).forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(Math.max(.0011,.45*vol()),ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.2)})}catch(e){}}
+function beep(twice){const v=vol();if(v===0)return;try{snd.dataset.k='beep';snd.pause();snd.volume=1;snd.src=wavUrl(!!twice,v);snd.currentTime=0;const p=snd.play();if(p&&p.catch)p.catch(()=>beepWA(twice))}catch(e){beepWA(twice)}}
 function stopRun(label){clearInterval(tick);running=false;unlockScreen();$('start').textContent=label;$('pet').classList.remove('run');renderPet();draw()}
 function start(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  unlockSound();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   if(running){left=(endAt-Date.now())/1000;stopRun('계속');return}
   panel(false);if(left>=total-1){leaves=0;runHr=new Date().getHours()}running=true;endAt=Date.now()+left*1000;if(mode==='focus')lockScreen();$('start').textContent='일시정지';
   $('pet').classList.add('run');renderPet();$('say').textContent=mode==='focus'?'몽글이도 같이 집중하는 중…':'푹 쉬는 중… 쿨쿨';draw();
@@ -841,8 +856,8 @@ function renderSettings(){
 }
 $('alertSeg').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.alert=b.dataset.a;save();renderSettings()};
 $('volIn').oninput=e=>{S.vol=+e.target.value;$('volOut').textContent=S.vol+'%'};
-$('volIn').onchange=()=>{save();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}beep()};
-$('alertTest').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if((S.alert||'both')==='off'){toast('알림을 꺼 두었어요');return}alertDone();
+$('volIn').onchange=()=>{save();unlockSound();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}beep()};
+$('alertTest').onclick=()=>{unlockSound();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if((S.alert||'both')==='off'){toast('알림을 꺼 두었어요');return}alertDone();
   const a=S.alert||'both';if(a==='vibe'||a==='both')setTimeout(()=>{if(window.__hapticErr)toast('진동을 울리지 못했어요: '+window.__hapticErr+' ('+(window.__env||'web')+')');else if(!window.__haptic&&!('vibrate' in navigator))toast('이 기기에서 진동 기능을 찾지 못했어요 ('+(window.__env||'web')+')')},900)};
 $('tapVibeIn').onchange=e=>{S.tapVibe=e.target.checked;save();if(S.tapVibe)haptic('tap')};
 $('strictIn2').onchange=e=>{$('strictIn').checked=e.target.checked;$('strictIn').onchange({target:e.target})};
